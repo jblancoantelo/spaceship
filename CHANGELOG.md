@@ -31,6 +31,31 @@ Formato de cada entrada:
 
 La entrada **1.0.0** agrupa los commits de la publicación inicial.
 
+## [2026-12-27] — Mueve la documentación técnica del README a docs/ y la enlaza desde AGENTS.md
+
+| Cambio | Detalle |
+|--------|---------|
+| `docs/desarrollo.md` | Nueva guía técnica con requisitos, comandos web, estructura del proyecto, compilación Android, regeneración de iconos y splash, y tecnologías; antes estaban en `README.md` |
+| `docs/publicacion.md` | Nueva guía con el funcionamiento técnico de los workflows, GitHub Pages, releases del APK y notas de compilación; antes estaban en `README.md` |
+| `README.md` | Queda solo como documentación de usuario (modos, controles, armas, recogibles, bestiario, combos, créditos y licencia) con una sección «Documentación» que enlaza a `docs/`, `AGENTS.md` y `CHANGELOG.md`; se retiran las secciones de estructura, desarrollo, publicación y tecnologías |
+| `AGENTS.md` | «Documentación canónica» incluye `docs/desarrollo.md` y `docs/publicacion.md`; los enlaces internos pasan a esos ficheros y el detalle técnico de disparadores y reconstrucción de releases se delega en `docs/publicacion.md` |
+| `CHANGELOG.md` | Nueva entrada para esta versión |
+| `package.json`, `package-lock.json`, `android/app/build.gradle`, `www/index.html` | Versión 1.0.3 → 1.0.4 (`versionName` `1.0.4`, `versionCode` 5 y pie del menú `v1.0.4`) |
+
+### Cambiado
+- El `README.md` deja de contener información técnica de desarrollo y publicación; esa información vive en `docs/desarrollo.md` y `docs/publicacion.md`.
+- `AGENTS.md` enlaza directamente a las guías de `docs/` como documentación canónica para agentes y contribuidores.
+
+### Por qué hacía falta
+- Aunque el README ya no repetía las reglas de `AGENTS.md`, seguía mezclando la presentación del juego con estructura del proyecto, comandos de desarrollo, compilación Android, publicación y tecnologías.
+- La documentación técnica estaba fuera de una carpeta `docs/` y no era fácil de localizar desde `AGENTS.md`.
+
+### Qué se hizo
+- Se separó el contenido técnico del README en dos guías dentro de `docs/`, se dejó el README centrado en el jugador y se actualizaron `AGENTS.md` y los enlaces cruzados.
+- Verificado con `node tools/check.mjs` y, al empujar `main`, con la publicación automática de la release `v1.0.4`.
+
+- Versión **1.0.4**.
+
 ## [2026-12-27] — Unifica la documentación: cada tema vive en un solo fichero
 
 | Cambio | Detalle |

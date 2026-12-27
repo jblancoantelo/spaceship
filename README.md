@@ -4,9 +4,8 @@
 
 Disponible como **web estática** (también instalable como PWA) y como **APK para Android**.
 
-- Web: <https://jblancoantelo.github.io/spaceship/> (publicada con GitHub Pages) · en local: `npm run serve` → <http://localhost:5173>
-- APK: [releases de GitHub](https://github.com/jblancoantelo/spaceship/releases/latest) (`VanguardiaNebular-vX.Y.Z.apk`) y copia en [`dist/VanguardiaNebular.apk`](dist/VanguardiaNebular.apk)
-- Changelog: [`CHANGELOG.md`](CHANGELOG.md)
+- Web: <https://jblancoantelo.github.io/spaceship/>
+- APK: [releases de GitHub](https://github.com/jblancoantelo/spaceship/releases/latest) (`VanguardiaNebular-vX.Y.Z.apk`)
 
 ---
 
@@ -128,131 +127,19 @@ Al derrotar a un jefe hay cámara lenta, se limpian los proyectiles enemigos y s
 - **Combos**: cada 4 bajas seguidas suben el multiplicador en 0,25 (hasta **×4**). Si pasan 2,6 s sin derribar a nadie o recibes un golpe, el combo se reinicia.
 - **Sectores**: infinitos en Arcade (1 a 25 como punto de partida en Práctica); cada uno tiene un nombre y un fondo distinto (órbita exterior, tormenta de iones, campo minado, vacío profundo…). La dificultad, la salud enemiga y la velocidad de sus proyectiles crecen con el sector.
 - **Bonus de sector**: al despejar un sector ganas `500 + 100 × sector` puntos, más 1.500 extra tras un jefe, y se limpian los proyectiles enemigos.
-- **Récords y ajustes**: se guardan en el almacenamiento local del dispositivo (`vn_scores_v1` y `vn_settings_v1`). Puedes borrar los récords desde **Manual de vuelo → Ajustes** (pide confirmación en dos pasos).
-- **Ajustes**: música, efectos de sonido y auto-disparo. La música y los efectos se sintetizan en tiempo real con WebAudio; no hay archivos de audio externos.
+- **Récords y ajustes**: se guardan en el dispositivo. Puedes borrar los récords desde **Manual de vuelo → Ajustes** (pide confirmación en dos pasos).
+- **Ajustes**: música, efectos de sonido y auto-disparo. La música y los efectos se generan en tiempo real; no hay archivos de audio externos.
 
 ---
 
-## Estructura del proyecto
+## Documentación
 
-```
-├── www/                       Aplicación web (HTML5 + Canvas 2D + módulos ES, sin bundler)
-│   ├── index.html             Estructura de menús, HUD, manual y pantallas
-│   ├── css/style.css          Estilos (fuentes locales, unidades cqw para escalar con el lienzo)
-│   ├── js/
-│   │   ├── config.js          Armas, enemigos, meteoritos, recogibles y balance
-│   │   ├── utils.js           Matemáticas, RNG, colisiones y almacenamiento
-│   │   ├── gfx.js             Utilidades de dibujo (neones, polys, texto)
-│   │   ├── audio.js           Música synthwave procedural y efectos WebAudio
-│   │   ├── input.js           Teclado, joystick táctil y botones en pantalla
-│   │   ├── background.js      Fondos por sector: estrellas, nebulosas, planetas
-│   │   ├── projectiles.js     Proyectiles del jugador y de los enemigos
-│   │   ├── asteroids.js       Meteoritos y fragmentación
-│   │   ├── enemies.js         IA y disparo de las 7 naves enemigas
-│   │   ├── boss.js            Jefes HIDRA-9 y GÓLEM MAGMA con 3 fases
-│   │   ├── player.js          HALCÓN-7: movimiento, armas, escudo, impulso, EMP
-│   │   ├── waves.js           Director de oleadas por sector
-│   │   ├── game.js            Núcleo: estados, colisiones, puntuación, combos, modo práctica
-│   │   ├── ui.js              HUD, menús, manual, pausa, resultados y controles táctiles
-│   │   └── main.js            Arranque, bucle principal y registro del service worker
-│   ├── assets/fonts/          Orbitron y Rajdhani (woff2, locales)
-│   ├── icons/                 Iconos PWA y Android generados
-│   ├── manifest.webmanifest   Manifiesto PWA
-│   └── sw.js                  Service worker (caché sin conexión; solo en la versión web)
-├── android/                   Proyecto nativo generado por Capacitor
-│   └── app/src/main/           Manifest, MainActivity (inmersión), recursos, iconos y splash
-├── tools/
-│   ├── check.mjs              Comprobaciones de sintaxis, manifiesto, service worker, recursos y changelog (npm run check)
-│   ├── bump-version.mjs       Sube la versión en npm, Android y el pie del menú (npm run bump)
-│   ├── make_icons.py          Genera los iconos web (Pillow)
-│   └── make_android_assets.py Genera iconos de lanzador, splash y colores de Android
-├── .github/workflows/
-│   ├── ci.yml                 Integración continua: comprueba la web en cada push a main y en cada PR
-│   ├── deploy-pages.yml       Publica www/ en GitHub Pages cuando CI termina bien en main
-│   └── release-apk.yml        Compila y publica el APK en releases (versión nueva en main, tags v* o manual)
-├── dist/VanguardiaNebular.apk APK de depuración listo para instalar
-├── CHANGELOG.md               Historial de cambios
-├── capacitor.config.json      Configuración de Capacitor
-├── package.json               Scripts de desarrollo y compilación
-└── LICENSE                    GNU AGPL v3
-```
+- [`docs/desarrollo.md`](docs/desarrollo.md): requisitos, comandos, estructura del proyecto, compilación Android, iconos y tecnologías.
+- [`docs/publicacion.md`](docs/publicacion.md): CI, GitHub Pages y publicación de releases.
+- [`AGENTS.md`](AGENTS.md): reglas de versión, changelog y publicación para agentes y contribuidores.
+- [`CHANGELOG.md`](CHANGELOG.md): historial de versiones.
 
 ---
-
-## Desarrollo
-
-### Requisitos
-
-- **Node.js** 20 o superior (probado con Node 24) y npm.
-- Para compilar Android: **JDK 21**, **Android SDK** con la plataforma **36** y *build-tools* 36, y la variable de entorno `ANDROID_HOME` (o `ANDROID_SDK_ROOT`) apuntando al SDK. Gradle se descarga solo mediante el wrapper incluido.
-
-### Web
-
-```bash
-npm install
-npm run serve        # sirve www/ en http://localhost:5173
-```
-
-No hay paso de compilación: `www/` es la aplicación final y puede servirse desde cualquier alojamiento estático. El *service worker* solo se registra cuando no se ejecuta dentro de Capacitor, de modo que la web funciona sin conexión tras la primera visita.
-
-Para comprobar que todo está en orden antes de subir cambios:
-
-```bash
-npm run check        # sintaxis de los módulos ES, manifiesto PWA, recursos de sw.js e index.html, Capacitor, Android y changelog
-```
-
-El versionado, el changelog y la publicación automática de releases se rigen por [`AGENTS.md`](AGENTS.md); el historial está en [`CHANGELOG.md`](CHANGELOG.md).
-
-### APK Android
-
-```bash
-npm install
-npm run apk
-```
-
-El script `apk` ejecuta `npx cap sync android` (copia `www/` al proyecto nativo) y `gradlew.bat assembleDebug`. El resultado queda en `android/app/build/outputs/apk/debug/app-debug.apk`; la copia distribuida está en `dist/VanguardiaNebular.apk`.
-
-También puedes ejecutar los pasos por separado:
-
-```bash
-npm run cap:sync
-npm run apk:debug
-```
-
-Notas sobre Android:
-
-- Paquete `com.vanguardia.nebular`, `minSdk 24` y `targetSdk 36`, orientación `sensorLandscape`.
-- `MainActivity` activa el modo inmersivo (barras del sistema ocultas, deslizar para mostrarlas) y `FLAG_KEEP_SCREEN_ON`.
-- El APK de `dist/` está firmado con la **clave de depuración** de Android: sirve para instalar y probar en cualquier dispositivo, pero para publicar en Google Play hay que generar un *release* firmado con una clave propia (`./gradlew assembleRelease`).
-- Si cambias `www/`, vuelve a ejecutar `npm run apk` para regenerar el APK.
-
-### Regenerar iconos y splash
-
-Los iconos web y los recursos nativos (iconos de lanzador adaptativos, splash por densidad y colores) se generan con Python y Pillow y son reproducibles:
-
-```bash
-pip install pillow
-python tools/make_icons.py           # www/icons/*
-python tools/make_android_assets.py  # android/.../res (tras npx cap add android)
-```
-
----
-
-## Publicación
-
-- **Web:** <https://jblancoantelo.github.io/spaceship/> (GitHub Pages). La web usa rutas relativas en `index.html`, el manifiesto y `sw.js`, así que funciona igual en la raíz que en la subruta `/spaceship/`. Si se recrea el repositorio, activa una vez **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-- **APK:** <https://github.com/jblancoantelo/spaceship/releases> (`VanguardiaNebular-vX.Y.Z.apk`).
-- **Automatización:** los workflows de `.github/workflows/` ejecutan CI (`npm run check`), publican `www/` en GitHub Pages tras CI verde y compilan y publican el APK en GitHub Releases al subir una versión a `main`. Las reglas de versión, changelog y publicación están en [`AGENTS.md`](AGENTS.md).
-
----
-
-## Tecnologías
-
-- **Canvas 2D** con resolución lógica 1280×720 y escalado responsivo; HUD y menús en DOM con unidades de contenedor (`cqw`).
-- **Módulos ES nativos**: sin framework ni empaquetador.
-- **WebAudio**: banda sonora procedural (cambia entre menú, juego y jefe) y efectos sintetizados.
-- **Capacitor 8** para empaquetar la web como aplicación Android.
-- **Pillow** para generar todos los recursos gráficos (iconos y splash); el arte del juego se dibuja en tiempo real en el canvas.
 
 ## Créditos y licencia
 
