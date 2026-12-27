@@ -4,8 +4,8 @@
 
 Disponible como **web estática** (también instalable como PWA) y como **APK para Android**.
 
-- Web: sirve la carpeta `www/` con `npm run serve` → <http://localhost:5173>
-- APK listo para instalar: [`dist/VanguardiaNebular.apk`](dist/VanguardiaNebular.apk)
+- Web: <https://jblancoantelo.github.io/spaceship/> (publicada con GitHub Pages) · en local: `npm run serve` → <http://localhost:5173>
+- APK: [release v1.0.0](https://github.com/jblancoantelo/spaceship/releases/tag/v1.0.0) (`VanguardiaNebular-v1.0.0.apk`) y copia en [`dist/VanguardiaNebular.apk`](dist/VanguardiaNebular.apk)
 
 ---
 
@@ -247,7 +247,7 @@ El repositorio incluye tres workflows en `.github/workflows/`:
 
 - Dirección: <https://jblancoantelo.github.io/spaceship/>
 - La web usa **rutas relativas** en `index.html`, el manifiesto y `sw.js`, de modo que funciona igual en la raíz de un dominio que en la subruta `/spaceship/` (el *service worker* queda con ámbito `/spaceship/`).
-- Solo hay que configurarlo una vez en el repositorio: **Settings → Pages → Build and deployment → Source: GitHub Actions**. A partir de ahí, cada push a `main` que pase el CI se publica solo. También puedes lanzar el despliegue manualmente desde **Actions → Desplegar en GitHub Pages → Run workflow**.
+- En este repositorio ya está activado (**Settings → Pages → Build and deployment → Source: GitHub Actions**); si se recrea el repositorio, basta con activarlo así una vez. A partir de ahí, cada push a `main` que pase el CI se publica solo. También puedes lanzar el despliegue manualmente desde **Actions → Desplegar en GitHub Pages → Run workflow**.
 
 ### APK en GitHub Releases
 
@@ -256,7 +256,7 @@ git tag v1.0.0
 git push origin v1.0.0
 ```
 
-Al empujar la etiqueta, el workflow **Compilar y publicar APK** crea la release `v1.0.0` (si no existe) y le adjunta `VanguardiaNebular-v1.0.0.apk`. Si la release ya existe, reemplaza el APK con `gh release upload --clobber`.
+Al empujar la etiqueta, el workflow **Compilar y publicar APK** crea la release `v1.0.0` (si no existe) y le adjunta `VanguardiaNebular-v1.0.0.apk`. Si la release ya existe, reemplaza el APK con `gh release upload --clobber`. Resultado: <https://github.com/jblancoantelo/spaceship/releases/tag/v1.0.0>.
 
 También se puede lanzar a mano: **Actions → Compilar y publicar APK → Run workflow**, indicando en `tag` una etiqueta/release existente (por ejemplo `v1.0.0`).
 
