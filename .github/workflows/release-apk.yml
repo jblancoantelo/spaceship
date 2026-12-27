@@ -2,27 +2,87 @@ name: Compilar y publicar APK
 
 on:
   push:
+    branches: [main]
     tags:
       - 'v*'
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Etiqueta/release existente a la que adjuntar el APK (p. ej. v1.0.0)'
-        required: true
+        description: 'Etiqueta/release a la que adjuntar el APK (p. ej. v1.0.1); por defecto, la versión de package.json'
+        required: false
         type: string
 
 permissions:
   contents: write
 
 jobs:
+  version:
+    name: Resolver versión
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      ref: ${{ steps.release.outputs.ref }}
+      should_build: ${{ steps.release.outputs.should_build }}
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v7
+
+      - name: Determinar la etiqueta y si hay que publicar
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_TAG:-}" ]; then
+            TAG_NAME="$INPUT_TAG"
+            CHECKOUT_REF="$INPUT_TAG"
+          elif [ "$REF_TYPE" = "tag" ]; then
+            TAG_NAME="$REF_NAME"
+            CHECKOUT_REF="$REF_NAME"
+          else
+            VERSION=$(node -p "require('./package.json').version")
+            TAG_NAME="v${VERSION}"
+            CHECKOUT_REF="$GITHUB_SHA"
+          fi
+
+          if ! [[ "$TAG_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Etiqueta no válida: $TAG_NAME (formato esperado: vX.Y.Z)"
+            exit 1
+          fi
+
+          SHOULD_BUILD=true
+          # Un push a main solo publica si la versión de package.json aún no tiene etiqueta ni release.
+          # Un push de etiqueta v* o una ejecución manual siempre reconstruye el APK.
+          if [ "$EVENT_NAME" = "push" ] && [ "$REF_TYPE" = "branch" ]; then
+            if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+              echo "La release $TAG_NAME ya existe; no se publica de nuevo."
+              SHOULD_BUILD=false
+            elif git ls-remote --exit-code --tags origin "refs/tags/$TAG_NAME" >/dev/null 2>&1; then
+              echo "La etiqueta $TAG_NAME ya existe; no se publica de nuevo. Usa workflow_dispatch para reconstruir el APK."
+              SHOULD_BUILD=false
+            fi
+          fi
+
+          echo "tag=$TAG_NAME" >> "$GITHUB_OUTPUT"
+          echo "ref=$CHECKOUT_REF" >> "$GITHUB_OUTPUT"
+          echo "should_build=$SHOULD_BUILD" >> "$GITHUB_OUTPUT"
+          echo "Versión detectada: $TAG_NAME · publicar: $SHOULD_BUILD"
+
   build-apk:
+    name: Compilar APK
+    needs: version
+    if: needs.version.outputs.should_build == 'true'
     runs-on: ubuntu-latest
 
     steps:
       - name: Descargar el repositorio
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
+          ref: ${{ needs.version.outputs.ref }}
 
       - name: Configurar Node.js
         uses: actions/setup-node@v7
@@ -55,18 +115,24 @@ jobs:
           ./gradlew assembleDebug
 
       - name: Renombrar APK
+        env:
+          TAG_NAME: ${{ needs.version.outputs.tag }}
         run: |
-          TAG_NAME="${{ github.event.inputs.tag || github.ref_name }}"
           cp android/app/build/outputs/apk/debug/app-debug.apk "VanguardiaNebular-${TAG_NAME}.apk"
           echo "APK_FILE=VanguardiaNebular-${TAG_NAME}.apk" >> "$GITHUB_ENV"
 
       - name: Subir APK a la release de GitHub
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ needs.version.outputs.tag }}
         run: |
-          TAG_NAME="${{ github.event.inputs.tag || github.ref_name }}"
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
             gh release upload "$TAG_NAME" "$APK_FILE" --clobber
+          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_type }}" = "branch" ]; then
+            gh release create "$TAG_NAME" "$APK_FILE" \
+              --target "$GITHUB_SHA" \
+              --title "$TAG_NAME" \
+              --generate-notes
           else
             gh release create "$TAG_NAME" "$APK_FILE" \
               --title "$TAG_NAME" \

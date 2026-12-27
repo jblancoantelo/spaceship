@@ -5,7 +5,7 @@
 Disponible como **web estática** (también instalable como PWA) y como **APK para Android**.
 
 - Web: <https://jblancoantelo.github.io/spaceship/> (publicada con GitHub Pages) · en local: `npm run serve` → <http://localhost:5173>
-- APK: [release v1.0.0](https://github.com/jblancoantelo/spaceship/releases/tag/v1.0.0) (`VanguardiaNebular-v1.0.0.apk`) y copia en [`dist/VanguardiaNebular.apk`](dist/VanguardiaNebular.apk)
+- APK: [releases de GitHub](https://github.com/jblancoantelo/spaceship/releases/latest) (`VanguardiaNebular-vX.Y.Z.apk`) y copia en [`dist/VanguardiaNebular.apk`](dist/VanguardiaNebular.apk)
 - Changelog: [`CHANGELOG.md`](CHANGELOG.md) (una entrada y una versión por commit en `main`)
 
 ---
@@ -169,7 +169,7 @@ Al derrotar a un jefe hay cámara lenta, se limpian los proyectiles enemigos y s
 ├── .github/workflows/
 │   ├── ci.yml                 Integración continua: comprueba la web en cada push a main y en cada PR
 │   ├── deploy-pages.yml       Publica www/ en GitHub Pages cuando CI termina bien en main
-│   └── release-apk.yml        Compila el APK y lo adjunta a la release de GitHub (tags v* o manual)
+│   └── release-apk.yml        Compila y publica el APK en releases (versión nueva en main, tags v* o manual)
 ├── dist/VanguardiaNebular.apk APK de depuración listo para instalar
 ├── CHANGELOG.md               Historial de cambios: una entrada y una versión por commit en main
 ├── capacitor.config.json      Configuración de Capacitor
@@ -215,6 +215,8 @@ npm run bump major   # cambio incompatible o versión mayor
 
 `npm run check` falla si la última versión de `CHANGELOG.md` no coincide con `package.json`, si una entrada no declara su versión o si se repite alguna.
 
+Al empujar el commit a `main`, el workflow **Compilar y publicar APK** detecta la versión nueva de `package.json` y publica automáticamente la release `vX.Y.Z` con su APK; no hace falta crear la etiqueta a mano. Las reglas completas están en [`AGENTS.md`](AGENTS.md).
+
 ### APK Android
 
 ```bash
@@ -258,7 +260,7 @@ El repositorio incluye tres workflows en `.github/workflows/`:
 | --- | --- | --- |
 | **CI** (`ci.yml`) | Push a `main` o pull request | Instala dependencias con `npm ci` y ejecuta `npm run check`. |
 | **Desplegar en GitHub Pages** (`deploy-pages.yml`) | El workflow CI termina con éxito en `main` (o a mano) | Empaqueta `www/` y lo publica en GitHub Pages. Si CI falla, no publica. |
-| **Compilar y publicar APK** (`release-apk.yml`) | Se empuja una etiqueta `v*` o se lanza a mano | Sincroniza Capacitor, compila el APK de depuración y lo adjunta a la release de GitHub. |
+| **Compilar y publicar APK** (`release-apk.yml`) | Push a `main` con una versión nueva en `package.json` (lo habitual tras `npm run bump`), push de una etiqueta `v*` o a mano | Lee la versión, calcula `vX.Y.Z` y, si esa release no existe, sincroniza Capacitor, compila el APK de depuración y la crea con `VanguardiaNebular-vX.Y.Z.apk`. Si se empuja la etiqueta `v*` o se lanza a mano, reemplaza el APK aunque la release ya exista. |
 
 ### Web en GitHub Pages
 
@@ -268,14 +270,26 @@ El repositorio incluye tres workflows en `.github/workflows/`:
 
 ### APK en GitHub Releases
 
+No hace falta crear etiquetas ni releases a mano. Al subir una versión a `main`:
+
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+npm run bump patch
+# añade la entrada de la nueva versión en CHANGELOG.md
+node tools/check.mjs
+git add -A && git commit -m "fix: describe el cambio"
+git push origin main
 ```
 
-Al empujar la etiqueta, el workflow **Compilar y publicar APK** crea la release `v1.0.0` (si no existe) y le adjunta `VanguardiaNebular-v1.0.0.apk`. Si la release ya existe, reemplaza el APK con `gh release upload --clobber`. Resultado: <https://github.com/jblancoantelo/spaceship/releases/tag/v1.0.0>.
+El workflow **Compilar y publicar APK** lee la versión de `package.json`, calcula la etiqueta `vX.Y.Z` y, si esa release no existe, compila el APK y crea la release con `VanguardiaNebular-vX.Y.Z.apk`. Si la etiqueta o la release ya existen, el push a `main` no vuelve a publicar.
 
-También se puede lanzar a mano: **Actions → Compilar y publicar APK → Run workflow**, indicando en `tag` una etiqueta/release existente (por ejemplo `v1.0.0`).
+Si quieres forzar la reconstrucción del APK de una versión ya publicada, empuja su etiqueta o lánzalo a mano:
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+Con una etiqueta `v*` (o desde **Actions → Compilar y publicar APK → Run workflow**, indicando en `tag` una etiqueta/release existente), el workflow reemplaza el APK con `gh release upload --clobber`. Resultado: <https://github.com/jblancoantelo/spaceship/releases>.
 
 ### Notas sobre los workflows
 

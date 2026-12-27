@@ -33,6 +33,37 @@ Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que
 
 Cada commit a `main` tiene su propia entrada y su propia versión: no se acumulan varios commits en una misma entrada ni se reutiliza una versión. La versión se sube con `npm run bump patch|minor|major` (nunca editando `package.json` a mano) y `npm run check` comprueba que la última entrada coincide con `package.json`. La entrada **1.0.0** agrupa los commits de la publicación inicial, que compartieron esa versión.
 
+## [2026-12-27] — Publica la release automáticamente al subir la versión y documenta las reglas en AGENTS.md
+
+| Cambio | Detalle |
+|--------|---------|
+| `.github/workflows/release-apk.yml` | Nuevo job `version` que resuelve la etiqueta `vX.Y.Z` desde `package.json` en push a `main`, desde la etiqueta en push `v*` o desde `workflow_dispatch`; si la release/etiqueta ya existe en un push a `main` se salta la compilación y, si no existe, compila el APK y crea la release apuntando al commit con `--target` |
+| `AGENTS.md` | Guía para agentes y contribuidores con las reglas de versión, changelog, publicación automática de la release, flujo de push a `main`, calidad, Android, licencia y estructura del proyecto |
+| `tools/bump-version.mjs` | El mensaje final recuerda que al llegar a `main` se publicará la release `vX.Y.Z` automáticamente |
+| `README.md` | Documenta que basta con subir la versión y empujar a `main` para que salte la release, enlaza `AGENTS.md`, actualiza la tabla de workflows, el árbol del proyecto y el enlace a la última release |
+| `CHANGELOG.md` | Nueva entrada para esta versión |
+| `package.json`, `package-lock.json`, `android/app/build.gradle`, `www/index.html` | Versión 1.0.1 → 1.0.2 (`versionName` `1.0.2`, `versionCode` 3 y pie del menú `v1.0.2`) |
+
+### Añadido
+- Publicación automática de la release del APK al empujar a `main` un commit que sube la versión: el workflow lee `package.json`, calcula `vX.Y.Z`, compila el APK y crea la release con `VanguardiaNebular-vX.Y.Z.apk` si aún no existe.
+- `AGENTS.md` con las reglas del repositorio: una entrada y una versión por commit en `main`, subida de versión con `npm run bump`, release automática al subir versión, flujo de publicación y comprobaciones obligatorias.
+
+### Cambiado
+- El workflow **Compilar y publicar APK** se dispara también en cada push a `main` y no solo con etiquetas `v*` o de forma manual; en `main` evita reconstruir si la etiqueta o la release de esa versión ya existen.
+- La creación de la release desde `main` usa el commit empujado como destino de la etiqueta.
+- `README.md` y `AGENTS.md` recogen el nuevo flujo sin necesidad de crear etiquetas a mano.
+
+### Por qué hacía falta
+- Al subir la versión y empujar `main` no saltaba la release: el workflow solo escuchaba etiquetas `v*`, así que había que crear y empujar la etiqueta a mano y era fácil olvidarlo.
+- Las reglas de versionado, changelog y publicación estaban repartidas y no había una guía permanente para agentes y contribuidores.
+
+### Qué se hizo
+- Se añadió el disparo por `push` a `main` con un job previo que detecta la versión de `package.json`, comprueba si la etiqueta/release ya existe y decide si hay que compilar; el job de compilación reutiliza esa etiqueta y crea la release en el commit correspondiente.
+- Se creó `AGENTS.md` con todas las reglas, incluida la de que **siempre que se sube versión a `main` debe publicarse la release automáticamente**, y se actualizaron `README.md` y el mensaje de `npm run bump`.
+- Verificado con `npm run check` y, al empujar `main`, con la ejecución del propio workflow que publica la release `v1.0.2`.
+
+- Versión **1.0.2**.
+
 ## [2026-12-27] — Reorganiza los controles de la nave e implanta el changelog versionado
 
 | Cambio | Detalle |

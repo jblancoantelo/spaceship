@@ -74,3 +74,4 @@ if (existsSync(join(ROOT, htmlPath))) {
 console.log(`Versión: ${match[0]} → ${next}`);
 console.log('Recuerda añadir la entrada de esta versión en CHANGELOG.md.');
 console.log(`Siguiente paso: git add -A && git commit -m "chore: versión ${next}" && git push`);
+console.log(`Al llegar a main, el workflow publicará la release v${next} automáticamente.`);
