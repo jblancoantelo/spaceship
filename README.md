@@ -6,6 +6,7 @@ Disponible como **web estática** (también instalable como PWA) y como **APK pa
 
 - Web: <https://jblancoantelo.github.io/spaceship/> (publicada con GitHub Pages) · en local: `npm run serve` → <http://localhost:5173>
 - APK: [release v1.0.0](https://github.com/jblancoantelo/spaceship/releases/tag/v1.0.0) (`VanguardiaNebular-v1.0.0.apk`) y copia en [`dist/VanguardiaNebular.apk`](dist/VanguardiaNebular.apk)
+- Changelog: [`CHANGELOG.md`](CHANGELOG.md) (una entrada y una versión por commit en `main`)
 
 ---
 
@@ -161,7 +162,8 @@ Al derrotar a un jefe hay cámara lenta, se limpian los proyectiles enemigos y s
 ├── android/                   Proyecto nativo generado por Capacitor
 │   └── app/src/main/           Manifest, MainActivity (inmersión), recursos, iconos y splash
 ├── tools/
-│   ├── check.mjs              Comprobaciones de sintaxis, manifiesto, service worker y recursos (npm run check)
+│   ├── check.mjs              Comprobaciones de sintaxis, manifiesto, service worker, recursos y changelog (npm run check)
+│   ├── bump-version.mjs       Sube la versión en npm, Android y el pie del menú (npm run bump)
 │   ├── make_icons.py          Genera los iconos web (Pillow)
 │   └── make_android_assets.py Genera iconos de lanzador, splash y colores de Android
 ├── .github/workflows/
@@ -169,6 +171,7 @@ Al derrotar a un jefe hay cámara lenta, se limpian los proyectiles enemigos y s
 │   ├── deploy-pages.yml       Publica www/ en GitHub Pages cuando CI termina bien en main
 │   └── release-apk.yml        Compila el APK y lo adjunta a la release de GitHub (tags v* o manual)
 ├── dist/VanguardiaNebular.apk APK de depuración listo para instalar
+├── CHANGELOG.md               Historial de cambios: una entrada y una versión por commit en main
 ├── capacitor.config.json      Configuración de Capacitor
 ├── package.json               Scripts de desarrollo y compilación
 └── LICENSE                    GNU AGPL v3
@@ -195,8 +198,22 @@ No hay paso de compilación: `www/` es la aplicación final y puede servirse des
 Para comprobar que todo está en orden antes de subir cambios:
 
 ```bash
-npm run check        # sintaxis de los módulos ES, manifiesto PWA, recursos de sw.js e index.html, Capacitor y proyecto Android
+npm run check        # sintaxis de los módulos ES, manifiesto PWA, recursos de sw.js e index.html, Capacitor, Android y changelog
 ```
+
+### Versión y changelog
+
+Cada commit que llega a `main` tiene su propia entrada en [`CHANGELOG.md`](CHANGELOG.md) y su propia versión: no se acumulan cambios de varios commits en una entrada ni se reutiliza una versión. El formato de cada entrada (tabla de ficheros, secciones `Añadido`/`Cambiado`/`Corregido`, `Por qué hacía falta`, `Qué se hizo` y versión) está en la cabecera del changelog.
+
+Para subir la versión usa siempre el script, que la actualiza a la vez en `package.json`, `package-lock.json`, `android/app/build.gradle` (sumando 1 al `versionCode`) y el pie de la pantalla de entrada:
+
+```bash
+npm run bump patch   # corrección o cambio pequeño (por defecto)
+npm run bump minor   # funcionalidad nueva compatible
+npm run bump major   # cambio incompatible o versión mayor
+```
+
+`npm run check` falla si la última versión de `CHANGELOG.md` no coincide con `package.json`, si una entrada no declara su versión o si se repite alguna.
 
 ### APK Android
 
@@ -216,7 +233,7 @@ npm run apk:debug
 
 Notas sobre Android:
 
-- Paquete `com.vanguardia.nebular`, versión `1.0`, `minSdk 24`, `targetSdk 36`, orientación `sensorLandscape`.
+- Paquete `com.vanguardia.nebular`, `minSdk 24` y `targetSdk 36`, orientación `sensorLandscape`; `versionName` y `versionCode` los gestiona `npm run bump`.
 - `MainActivity` activa el modo inmersivo (barras del sistema ocultas, deslizar para mostrarlas) y `FLAG_KEEP_SCREEN_ON`.
 - El APK de `dist/` está firmado con la **clave de depuración** de Android: sirve para instalar y probar en cualquier dispositivo, pero para publicar en Google Play hay que generar un *release* firmado con una clave propia (`./gradlew assembleRelease`).
 - Si cambias `www/`, vuelve a ejecutar `npm run apk` para regenerar el APK.

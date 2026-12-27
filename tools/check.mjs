@@ -101,6 +101,21 @@ const manifestPath = join(ROOT, 'android', 'app', 'src', 'main', 'AndroidManifes
 if (existsSync(manifestPath)) ok('proyecto Android presente');
 else fail('falta android/app/src/main/AndroidManifest.xml');
 
+// 7. Versión y changelog: una entrada por versión, sin duplicados, y la última coincide con package.json
+try {
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+  const changelog = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8');
+  const entries = [...changelog.matchAll(/^## \[\d{4}-\d{2}-\d{2}\]/gm)].length;
+  const versions = [...changelog.matchAll(/^- Versión \*\*(\d+\.\d+\.\d+)\*\*\.$/gm)].map((m) => m[1]);
+  if (!/^\d+\.\d+\.\d+$/.test(pkg.version)) fail('package.json no tiene una versión x.y.z válida: ' + pkg.version);
+  else if (!entries || entries !== versions.length) fail(`CHANGELOG.md tiene ${entries} entradas y ${versions.length} versiones; cada entrada debe declarar su versión`);
+  else if (new Set(versions).size !== versions.length) fail('CHANGELOG.md repite alguna versión');
+  else if (versions[0] !== pkg.version) fail(`la última versión de CHANGELOG.md (${versions[0]}) no coincide con package.json (${pkg.version})`);
+  else ok(`CHANGELOG.md tiene ${entries} entradas y su última versión (${versions[0]}) coincide con package.json`);
+} catch (e) {
+  fail('versión y changelog: ' + e.message);
+}
+
 console.log('');
 if (errors) {
   console.error(`Comprobación fallida: ${errors} error(es) (${checked} archivos JS revisados).`);
