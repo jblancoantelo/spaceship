@@ -1,8 +1,8 @@
 # Changelog
 
-Todos los cambios relevantes de **Vanguardia Nebular**. Hay una entrada por cada commit integrado en `main`, ordenadas de la más reciente a la más antigua.
+Historial de cambios de **Vanguardia Nebular**, ordenado de más reciente a más antiguo. Cada entrada corresponde a un commit integrado en `main` y a su versión. Las reglas de versionado y publicación están en [`AGENTS.md`](AGENTS.md).
 
-Todas las entradas siguen este formato:
+Formato de cada entrada:
 
 ```md
 ## [YYYY-MM-DD] — Título descriptivo del cambio
@@ -29,9 +29,31 @@ Todas las entradas siguen este formato:
 - Versión **x.y.z**.
 ```
 
-Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`.
+La entrada **1.0.0** agrupa los commits de la publicación inicial.
 
-Cada commit a `main` tiene su propia entrada y su propia versión: no se acumulan varios commits en una misma entrada ni se reutiliza una versión. La versión se sube con `npm run bump patch|minor|major` (nunca editando `package.json` a mano) y `npm run check` comprueba que la última entrada coincide con `package.json`. La entrada **1.0.0** agrupa los commits de la publicación inicial, que compartieron esa versión.
+## [2026-12-27] — Unifica la documentación: cada tema vive en un solo fichero
+
+| Cambio | Detalle |
+|--------|---------|
+| `AGENTS.md` | Se queda solo con las reglas y el flujo de trabajo; se retiran el resumen del juego, la tabla de comandos, el árbol del proyecto, la plantilla duplicada del changelog y los detalles de Android que ya están en `README.md` o `CHANGELOG.md`; se añade la sección «Documentación canónica» que asigna cada tema a un único fichero |
+| `README.md` | Se retiran las secciones duplicadas de versión/changelog y publicación (tabla de workflows, subsecciones de Pages y Releases y notas de workflows); quedan el juego, la estructura, el desarrollo local y una sección breve de publicación con enlaces a `AGENTS.md` y `CHANGELOG.md` |
+| `CHANGELOG.md` | La cabecera se limita al formato de entrada y a un enlace a `AGENTS.md` para las reglas; se elimina el párrafo que repetía las reglas de versionado y se añade la entrada de esta versión |
+| `package.json`, `package-lock.json`, `android/app/build.gradle`, `www/index.html` | Versión 1.0.2 → 1.0.3 (`versionName` `1.0.3`, `versionCode` 4 y pie del menú `v1.0.3`) |
+
+### Cambiado
+- La documentación queda separada por responsabilidades: `README.md` describe el juego, la estructura y el desarrollo; `AGENTS.md` fija las reglas de versión, changelog y publicación; `CHANGELOG.md` guarda el historial y el formato de las entradas.
+- `AGENTS.md` indica expresamente que no se copie en un fichero lo que ya es canónico en otro.
+
+### Por qué hacía falta
+- Las reglas de versionado y publicación se repetían en `README.md`, `AGENTS.md` y la cabecera de `CHANGELOG.md`, y la estructura del proyecto y los detalles de Android aparecían a la vez en `README.md` y `AGENTS.md`.
+- Varias copias de la misma información podían quedar desincronizadas al cambiar una regla o un comando.
+
+### Qué se hizo
+- Se definió una fuente única por tema y se recortó cada documento a su responsabilidad, dejando enlaces entre ellos en lugar de texto duplicado.
+- Los detalles operativos de publicación quedan en `AGENTS.md` y la documentación de uso y desarrollo en `README.md`.
+- Verificado con `node tools/check.mjs` y, al empujar `main`, con la publicación automática de la release `v1.0.3`.
+
+- Versión **1.0.3**.
 
 ## [2026-12-27] — Publica la release automáticamente al subir la versión y documenta las reglas en AGENTS.md
 

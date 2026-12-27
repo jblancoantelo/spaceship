@@ -1,6 +1,6 @@
 {
   "name": "vanguardia-nebular",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Vanguardia Nebular: shooter lateral estilo R-Type + Asteroids. Web y Android.",
   "scripts": {

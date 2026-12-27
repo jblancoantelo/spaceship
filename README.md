@@ -6,7 +6,7 @@ Disponible como **web estática** (también instalable como PWA) y como **APK pa
 
 - Web: <https://jblancoantelo.github.io/spaceship/> (publicada con GitHub Pages) · en local: `npm run serve` → <http://localhost:5173>
 - APK: [releases de GitHub](https://github.com/jblancoantelo/spaceship/releases/latest) (`VanguardiaNebular-vX.Y.Z.apk`) y copia en [`dist/VanguardiaNebular.apk`](dist/VanguardiaNebular.apk)
-- Changelog: [`CHANGELOG.md`](CHANGELOG.md) (una entrada y una versión por commit en `main`)
+- Changelog: [`CHANGELOG.md`](CHANGELOG.md)
 
 ---
 
@@ -171,7 +171,7 @@ Al derrotar a un jefe hay cámara lenta, se limpian los proyectiles enemigos y s
 │   ├── deploy-pages.yml       Publica www/ en GitHub Pages cuando CI termina bien en main
 │   └── release-apk.yml        Compila y publica el APK en releases (versión nueva en main, tags v* o manual)
 ├── dist/VanguardiaNebular.apk APK de depuración listo para instalar
-├── CHANGELOG.md               Historial de cambios: una entrada y una versión por commit en main
+├── CHANGELOG.md               Historial de cambios
 ├── capacitor.config.json      Configuración de Capacitor
 ├── package.json               Scripts de desarrollo y compilación
 └── LICENSE                    GNU AGPL v3
@@ -201,21 +201,7 @@ Para comprobar que todo está en orden antes de subir cambios:
 npm run check        # sintaxis de los módulos ES, manifiesto PWA, recursos de sw.js e index.html, Capacitor, Android y changelog
 ```
 
-### Versión y changelog
-
-Cada commit que llega a `main` tiene su propia entrada en [`CHANGELOG.md`](CHANGELOG.md) y su propia versión: no se acumulan cambios de varios commits en una entrada ni se reutiliza una versión. El formato de cada entrada (tabla de ficheros, secciones `Añadido`/`Cambiado`/`Corregido`, `Por qué hacía falta`, `Qué se hizo` y versión) está en la cabecera del changelog.
-
-Para subir la versión usa siempre el script, que la actualiza a la vez en `package.json`, `package-lock.json`, `android/app/build.gradle` (sumando 1 al `versionCode`) y el pie de la pantalla de entrada:
-
-```bash
-npm run bump patch   # corrección o cambio pequeño (por defecto)
-npm run bump minor   # funcionalidad nueva compatible
-npm run bump major   # cambio incompatible o versión mayor
-```
-
-`npm run check` falla si la última versión de `CHANGELOG.md` no coincide con `package.json`, si una entrada no declara su versión o si se repite alguna.
-
-Al empujar el commit a `main`, el workflow **Compilar y publicar APK** detecta la versión nueva de `package.json` y publica automáticamente la release `vX.Y.Z` con su APK; no hace falta crear la etiqueta a mano. Las reglas completas están en [`AGENTS.md`](AGENTS.md).
+El versionado, el changelog y la publicación automática de releases se rigen por [`AGENTS.md`](AGENTS.md); el historial está en [`CHANGELOG.md`](CHANGELOG.md).
 
 ### APK Android
 
@@ -235,7 +221,7 @@ npm run apk:debug
 
 Notas sobre Android:
 
-- Paquete `com.vanguardia.nebular`, `minSdk 24` y `targetSdk 36`, orientación `sensorLandscape`; `versionName` y `versionCode` los gestiona `npm run bump`.
+- Paquete `com.vanguardia.nebular`, `minSdk 24` y `targetSdk 36`, orientación `sensorLandscape`.
 - `MainActivity` activa el modo inmersivo (barras del sistema ocultas, deslizar para mostrarlas) y `FLAG_KEEP_SCREEN_ON`.
 - El APK de `dist/` está firmado con la **clave de depuración** de Android: sirve para instalar y probar en cualquier dispositivo, pero para publicar en Google Play hay que generar un *release* firmado con una clave propia (`./gradlew assembleRelease`).
 - Si cambias `www/`, vuelve a ejecutar `npm run apk` para regenerar el APK.
@@ -252,50 +238,11 @@ python tools/make_android_assets.py  # android/.../res (tras npx cap add android
 
 ---
 
-## Publicación automática (GitHub Actions)
+## Publicación
 
-El repositorio incluye tres workflows en `.github/workflows/`:
-
-| Workflow | Se ejecuta cuando… | Qué hace |
-| --- | --- | --- |
-| **CI** (`ci.yml`) | Push a `main` o pull request | Instala dependencias con `npm ci` y ejecuta `npm run check`. |
-| **Desplegar en GitHub Pages** (`deploy-pages.yml`) | El workflow CI termina con éxito en `main` (o a mano) | Empaqueta `www/` y lo publica en GitHub Pages. Si CI falla, no publica. |
-| **Compilar y publicar APK** (`release-apk.yml`) | Push a `main` con una versión nueva en `package.json` (lo habitual tras `npm run bump`), push de una etiqueta `v*` o a mano | Lee la versión, calcula `vX.Y.Z` y, si esa release no existe, sincroniza Capacitor, compila el APK de depuración y la crea con `VanguardiaNebular-vX.Y.Z.apk`. Si se empuja la etiqueta `v*` o se lanza a mano, reemplaza el APK aunque la release ya exista. |
-
-### Web en GitHub Pages
-
-- Dirección: <https://jblancoantelo.github.io/spaceship/>
-- La web usa **rutas relativas** en `index.html`, el manifiesto y `sw.js`, de modo que funciona igual en la raíz de un dominio que en la subruta `/spaceship/` (el *service worker* queda con ámbito `/spaceship/`).
-- En este repositorio ya está activado (**Settings → Pages → Build and deployment → Source: GitHub Actions**); si se recrea el repositorio, basta con activarlo así una vez. A partir de ahí, cada push a `main` que pase el CI se publica solo. También puedes lanzar el despliegue manualmente desde **Actions → Desplegar en GitHub Pages → Run workflow**.
-
-### APK en GitHub Releases
-
-No hace falta crear etiquetas ni releases a mano. Al subir una versión a `main`:
-
-```bash
-npm run bump patch
-# añade la entrada de la nueva versión en CHANGELOG.md
-node tools/check.mjs
-git add -A && git commit -m "fix: describe el cambio"
-git push origin main
-```
-
-El workflow **Compilar y publicar APK** lee la versión de `package.json`, calcula la etiqueta `vX.Y.Z` y, si esa release no existe, compila el APK y crea la release con `VanguardiaNebular-vX.Y.Z.apk`. Si la etiqueta o la release ya existen, el push a `main` no vuelve a publicar.
-
-Si quieres forzar la reconstrucción del APK de una versión ya publicada, empuja su etiqueta o lánzalo a mano:
-
-```bash
-git tag v1.0.1
-git push origin v1.0.1
-```
-
-Con una etiqueta `v*` (o desde **Actions → Compilar y publicar APK → Run workflow**, indicando en `tag` una etiqueta/release existente), el workflow reemplaza el APK con `gh release upload --clobber`. Resultado: <https://github.com/jblancoantelo/spaceship/releases>.
-
-### Notas sobre los workflows
-
-- El APK se compila en `ubuntu-latest` con Node 22, Java 21 (Temurin) y el SDK de Android del runner; no requiere `android/local.properties`, que está ignorado en git.
-- Los archivos generados (`android/app/src/main/assets/public/`, `capacitor.config.json` de `assets`, `android/capacitor-cordova-android-plugins/`, `build/`, `.gradle/`) están en `.gitignore`: `npx cap sync android` los recrea en cada compilación.
-- El APK publicado es de **depuración** (firmado con la clave debug de Android), igual que `dist/VanguardiaNebular.apk`: sirve para instalar y probar, no para publicar en Google Play.
+- **Web:** <https://jblancoantelo.github.io/spaceship/> (GitHub Pages). La web usa rutas relativas en `index.html`, el manifiesto y `sw.js`, así que funciona igual en la raíz que en la subruta `/spaceship/`. Si se recrea el repositorio, activa una vez **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+- **APK:** <https://github.com/jblancoantelo/spaceship/releases> (`VanguardiaNebular-vX.Y.Z.apk`).
+- **Automatización:** los workflows de `.github/workflows/` ejecutan CI (`npm run check`), publican `www/` en GitHub Pages tras CI verde y compilan y publican el APK en GitHub Releases al subir una versión a `main`. Las reglas de versión, changelog y publicación están en [`AGENTS.md`](AGENTS.md).
 
 ---
 
