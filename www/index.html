@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Vanguardia Nebular</title>
+  <meta name="description" content="Vanguardia Nebular: shooter lateral arcade con naves, meteoritos, jefes y modo práctica. Juega en el navegador o en Android.">
+  <meta name="theme-color" content="#05030f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vanguardia Nebular">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="preload" href="assets/fonts/orbitron.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/rajdhani-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- Aviso para girar el móvil en vertical -->
+  <div id="rotate-hint" aria-hidden="true">
+    <div class="rot-card">
+      <div class="rot-icon"><span></span></div>
+      <div class="rot-title">GIRA EL DISPOSITIVO</div>
+      <div class="rot-sub">Vanguardia Nebular se juega en horizontal</div>
+    </div>
+  </div>
+
+  <div id="stage" class="state-menu mode-arcade">
+    <canvas id="game" width="1280" height="720" aria-label="Zona de juego de Vanguardia Nebular"></canvas>
+    <div class="fx-vignette" aria-hidden="true"></div>
+    <div class="fx-scan" aria-hidden="true"></div>
+
+    <!-- ================= HUD ================= -->
+    <div id="hud" class="hud" aria-hidden="true">
+      <div class="hud-top">
+        <div class="hud-score">
+          <div class="hs-main">
+            <span class="hud-label">PUNTUACIÓN</span>
+            <span id="hud-score" class="hs-value">0</span>
+          </div>
+          <div class="hs-sub">
+            <span class="hud-label">RÉCORD</span>
+            <span id="hud-best">0</span>
+          </div>
+        </div>
+
+        <div class="hud-sector">
+          <span id="hud-sector-num" class="sec-num">SECTOR 01</span>
+          <i class="sec-div"></i>
+          <span id="hud-sector-tag" class="sec-tag">Órbita exterior</span>
+        </div>
+
+        <div class="hud-right">
+          <span id="hud-mode" class="hud-mode">ARCADE</span>
+          <div id="hud-lives" class="hud-lives" title="Vidas"></div>
+          <button id="btn-pause" class="hud-pause" type="button" title="Pausa (P / Esc)" aria-label="Pausar partida">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="hud-combo" class="hud-combo">
+        <span class="hc-label">COMBO</span>
+        <b id="hud-combo-mult">×1,00</b>
+        <em id="hud-combo-count">0 bajas</em>
+        <i id="hud-combo-bar"></i>
+      </div>
+
+      <div id="hud-buffs" class="hud-buffs"></div>
+
+      <div class="hud-bottom">
+        <div class="status-panel">
+          <div class="status-weapon">
+            <canvas id="hud-glyph" class="status-glyph" width="64" height="64" aria-hidden="true"></canvas>
+            <div class="sw-text">
+              <div id="hud-weapon-name" class="sw-name">Pulso Nova</div>
+              <div id="hud-weapon-pips" class="sw-pips" title="Nivel de arma"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+          <div class="status-row">
+            <div class="meter meter-shield">
+              <span class="meter-label">ESCUDO</span>
+              <div id="hud-shield" class="cells"></div>
+            </div>
+            <div class="meter meter-emp">
+              <span class="meter-label">EMP</span>
+              <div id="hud-emp" class="pips"></div>
+            </div>
+            <div class="meter meter-dash">
+              <span class="meter-label">IMPULSO</span>
+              <div class="bar"><i id="hud-dash"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="practice-dock" class="practice-dock" role="group" aria-label="Selector de armas"></div>
+      </div>
+
+      <div id="touch-controls" class="touch-controls" aria-hidden="true">
+        <button id="t-dash" class="tbtn tbtn-small" type="button" aria-label="Impulso"><span class="tbtn-key">IMPULSO</span></button>
+        <button id="t-special" class="tbtn tbtn-small tbtn-accent" type="button" aria-label="Pulso EMP"><span class="tbtn-key">EMP</span><span id="t-special-count" class="tbtn-badge"></span></button>
+        <button id="t-fire" class="tbtn tbtn-fire" type="button" aria-label="Disparar"><span class="tbtn-key">FUEGO</span></button>
+      </div>
+    </div>
+
+    <!-- ================= Banner de sector ================= -->
+    <div id="banner" class="banner" aria-live="polite">
+      <div class="banner-line"></div>
+      <div id="banner-kicker" class="banner-kicker">SECTOR 01</div>
+      <div id="banner-sub" class="banner-sub">Órbita exterior</div>
+      <div class="banner-line"></div>
+    </div>
+
+    <!-- ================= Barra de jefe ================= -->
+    <div id="bossbar" class="bossbar" aria-hidden="true">
+      <div class="boss-head">
+        <span id="boss-name" class="boss-name">HIDRA-9</span>
+        <span id="boss-title" class="boss-title">Acorazado de asalto</span>
+        <span id="boss-phase" class="boss-phase">FASE 1</span>
+      </div>
+      <div class="boss-track"><i id="boss-fill"></i><span class="boss-tick" style="left:33.33%"></span><span class="boss-tick" style="left:66.66%"></span></div>
+    </div>
+
+    <!-- ================= MENÚ PRINCIPAL ================= -->
+    <section id="screen-menu" class="screen screen-menu active" aria-label="Menú principal">
+      <div class="menu-layout">
+        <div class="menu-main">
+          <div class="brand-kicker"><i></i> SHOOTER LATERAL · NEBULOSA PROFUNDA</div>
+          <h1 class="brand-title"><span>VANGUARDIA</span><span class="bt-2">NEBULAR</span></h1>
+          <p class="brand-sub">Pilota el <b>HALCÓN-7</b>: esquiva meteoritos, derriba naves enemigas, recupera armas y escudos y sobrevive a los jefes de cada quinta frontera.</p>
+
+          <div class="mode-cards">
+            <button id="btn-arcade" class="mode-card mc-arcade" type="button">
+              <div class="mc-top"><span class="mc-tag">MODO 01</span><span class="mc-record">RÉCORD <b id="menu-best-arcade">0</b></span></div>
+              <div class="mc-name">ARCADE</div>
+              <div class="mc-desc">5 vidas, escudo limitado y récord persistente. Si te derriban, tu arma vuelve a Pulso Nova.</div>
+              <div class="mc-cta">JUGAR ARCADE <span class="mc-arrow">▶</span></div>
+            </button>
+            <button id="btn-practice-open" class="mode-card mc-practice" type="button">
+              <div class="mc-top"><span class="mc-tag">MODO 02</span><span class="mc-record">MEJOR MARCA <b id="menu-best-practice">0</b></span></div>
+              <div class="mc-name">PRÁCTICA</div>
+              <div class="mc-desc">Vidas infinitas, escudo permanente y las cinco armas a nivel 3. Elige sector de inicio y entrena.</div>
+              <div class="mc-cta">ENTRENAR <span class="mc-arrow">▶</span></div>
+            </button>
+          </div>
+
+          <div class="menu-secondary">
+            <button id="btn-manual" class="btn btn-ghost" type="button">MANUAL DE VUELO</button>
+            <div class="menu-toggles">
+              <button class="toggle mini" data-toggle="music" type="button" role="switch" aria-checked="true"><i class="tg-dot"></i><span class="tg-label">Música</span></button>
+              <button class="toggle mini" data-toggle="sfx" type="button" role="switch" aria-checked="true"><i class="tg-dot"></i><span class="tg-label">Sonido</span></button>
+              <button class="toggle mini" data-toggle="autoFire" type="button" role="switch" aria-checked="false"><i class="tg-dot"></i><span class="tg-label">Auto-disparo</span></button>
+            </div>
+          </div>
+
+          <div class="menu-foot">v1.0 · Web y Android · Teclado o táctil</div>
+        </div>
+
+        <aside class="menu-aside">
+          <div class="ship-card">
+            <div class="sc-head">
+              <div>
+                <div class="sc-kicker">CAZA DE RECONOCIMIENTO</div>
+                <div class="sc-name">HALCÓN-7</div>
+              </div>
+              <span class="sc-badge">NV. 7</span>
+            </div>
+            <canvas id="menu-ship" class="ship-canvas" width="420" height="230" aria-hidden="true"></canvas>
+            <div class="sc-stats">
+              <div class="stat"><span>Velocidad</span><div class="stat-bar"><i style="--v: 82%"></i></div></div>
+              <div class="stat"><span>Escudo</span><div class="stat-bar"><i style="--v: 64%"></i></div></div>
+              <div class="stat"><span>Potencia</span><div class="stat-bar"><i style="--v: 90%"></i></div></div>
+            </div>
+            <div class="sc-keys">
+              <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>←↑↓→</kbd><span>Mover</span></div>
+              <div><kbd>Espacio</kbd> / <kbd>J</kbd><span>Disparar</span></div>
+              <div><kbd>Shift</kbd> / <kbd>K</kbd><span>Impulso</span></div>
+              <div><kbd>E</kbd> / <kbd>L</kbd><span>Pulso EMP</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= CONFIGURACIÓN DE PRÁCTICA ================= -->
+    <section id="screen-practice" class="screen screen-practice" aria-label="Configuración de práctica">
+      <div class="panel practice-panel">
+        <div class="panel-kicker">MODO ENTRENAMIENTO</div>
+        <h2 class="panel-title">PRÁCTICA</h2>
+        <p class="panel-sub">Vidas infinitas, escudo siempre a tope y todas las armas disponibles a <b>Nivel 3</b>. Los jefes aparecen en los sectores 5, 10, 15, 20 y 25.</p>
+
+        <div class="setup-block">
+          <div class="setup-label">SECTOR DE INICIO</div>
+          <div class="sector-stepper">
+            <button id="btn-sector-minus" class="stepper-btn" type="button" aria-label="Sector anterior">−</button>
+            <div class="stepper-display">
+              <div id="setup-sector-num" class="stepper-num">SECTOR 01</div>
+              <div id="setup-sector-tag" class="stepper-tag">Órbita exterior</div>
+              <div id="setup-sector-boss" class="stepper-boss">Jefe al final del sector</div>
+            </div>
+            <button id="btn-sector-plus" class="stepper-btn" type="button" aria-label="Sector siguiente">+</button>
+          </div>
+          <div class="sector-pips" id="setup-sector-pips" aria-hidden="true"></div>
+        </div>
+
+        <div class="setup-block">
+          <div class="setup-label">ARMA INICIAL <span class="setup-hint">(puedes cambiarla en vuelo con 1–5 o desde la barra inferior)</span></div>
+          <div id="setup-weapons" class="setup-weapons" role="group" aria-label="Arma inicial"></div>
+        </div>
+
+        <div class="panel-actions">
+          <button id="btn-practice-back" class="btn btn-ghost" type="button">VOLVER</button>
+          <button id="btn-practice-start" class="btn btn-primary" type="button">INICIAR PRÁCTICA <span class="mc-arrow">▶</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MANUAL DE VUELO ================= -->
+    <section id="screen-manual" class="screen screen-manual" aria-label="Manual de vuelo">
+      <div class="panel manual-panel">
+        <div class="manual-head">
+          <div>
+            <div class="panel-kicker">ARCHIVO DE LA FLOTA</div>
+            <h2 class="panel-title small">MANUAL DE VUELO</h2>
+          </div>
+          <button id="btn-manual-close" class="icon-btn" type="button" aria-label="Cerrar manual">✕</button>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="controls" role="tab" type="button">Controles</button>
+          <button class="tab" data-tab="arsenal" role="tab" type="button">Arsenal</button>
+          <button class="tab" data-tab="bestiary" role="tab" type="button">Bestiario</button>
+          <button class="tab" data-tab="settings" role="tab" type="button">Ajustes</button>
+        </div>
+
+        <div class="tab-body">
+          <!-- Controles -->
+          <div class="tab-panel active" data-panel="controls">
+            <div class="ctrl-cols">
+              <div class="ctrl-card">
+                <div class="ctrl-title">TECLADO</div>
+                <div class="keyrow"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <em>o</em> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span><span>Mover el HALCÓN-7</span></div>
+                <div class="keyrow"><span class="keys"><kbd>Espacio</kbd> <em>o</em> <kbd>J</kbd></span><span>Disparar (mantén pulsado)</span></div>
+                <div class="keyrow"><span class="keys"><kbd>Shift</kbd> <em>o</em> <kbd>K</kbd></span><span>Impulso: esquiva invulnerable de 0,17 s</span></div>
+                <div class="keyrow"><span class="keys"><kbd>E</kbd> <em>o</em> <kbd>L</kbd></span><span>Pulso EMP: borra proyectiles y daña a todos</span></div>
+                <div class="keyrow"><span class="keys"><kbd>1</kbd>–<kbd>5</kbd></span><span>Cambiar de arma (solo en Práctica)</span></div>
+                <div class="keyrow"><span class="keys"><kbd>P</kbd> <em>o</em> <kbd>Esc</kbd></span><span>Pausa / reanudar</span></div>
+              </div>
+              <div class="ctrl-card">
+                <div class="ctrl-title">TÁCTIL</div>
+                <div class="touch-row"><div class="touch-ico joy"></div><div><b>Joystick flotante</b><span>Toca y arrastra en la mitad izquierda de la pantalla para moverte en cualquier dirección.</span></div></div>
+                <div class="touch-row"><div class="touch-ico fire"></div><div><b>FUEGO</b><span>Botón grande inferior derecho. Con el auto-disparo activado (por defecto en táctil) no hace falta mantenerlo pulsado.</span></div></div>
+                <div class="touch-row"><div class="touch-ico dash"></div><div><b>IMPULSO</b><span>Esquiva rápidamente en la dirección en la que te mueves. Si estás quieto, avanzas hacia la derecha.</span></div></div>
+                <div class="touch-row"><div class="touch-ico emp"></div><div><b>EMP</b><span>Pantalla limpia de proyectiles enemigos. En Práctica es infinito con 1 segundo de recarga.</span></div></div>
+              </div>
+            </div>
+            <div class="tips">
+              <div class="tip"><b>Combos</b> Cada 4 bajas seguidas suben el multiplicador (hasta ×4). Si recibes un golpe o pasa demasiado tiempo sin derribar a nadie, se reinicia.</div>
+              <div class="tip"><b>Escudo</b> Cada celda absorbe un impacto. Los recogibles de escudo rellenan 2 celdas (máximo 5).</div>
+              <div class="tip"><b>Vida extra</b> En Arcade ganas una vida extra cada 30.000 puntos (hasta 9 vidas).</div>
+              <div class="tip"><b>Jefes</b> Aparecen al final de los sectores 5, 10, 15… Alternan entre HIDRA-9 y GÓLEM MAGMA y se enfurecen al bajar de 66 % y 33 % de salud.</div>
+            </div>
+          </div>
+
+          <!-- Arsenal -->
+          <div class="tab-panel" data-panel="arsenal">
+            <div id="arsenal-grid" class="arsenal-grid"></div>
+          </div>
+
+          <!-- Bestiario -->
+          <div class="tab-panel" data-panel="bestiary">
+            <div id="bestiary-body" class="bestiary"></div>
+          </div>
+
+          <!-- Ajustes -->
+          <div class="tab-panel" data-panel="settings">
+            <div class="settings-grid">
+              <div class="setting-row">
+                <div><b>Música</b><span>Banda sonora synthwave generada en tiempo real.</span></div>
+                <button class="toggle" data-toggle="music" type="button" role="switch" aria-checked="true"><i class="tg-dot"></i><span class="tg-label">Música</span><span class="tg-state">SÍ</span></button>
+              </div>
+              <div class="setting-row">
+                <div><b>Efectos de sonido</b><span>Disparos, explosiones, recogibles y avisos.</span></div>
+                <button class="toggle" data-toggle="sfx" type="button" role="switch" aria-checked="true"><i class="tg-dot"></i><span class="tg-label">Sonido</span><span class="tg-state">SÍ</span></button>
+              </div>
+              <div class="setting-row">
+                <div><b>Auto-disparo</b><span>La nave dispara sola; tú solo te preocupas de moverte y esquivar. Activado por defecto en pantallas táctiles.</span></div>
+                <button class="toggle" data-toggle="autoFire" type="button" role="switch" aria-checked="false"><i class="tg-dot"></i><span class="tg-label">Auto-disparo</span><span class="tg-state">NO</span></button>
+              </div>
+              <div class="setting-row">
+                <div><b>Récords</b><span>Arcade: <b id="settings-best-arcade">0</b> · Práctica: <b id="settings-best-practice">0</b></span></div>
+                <button id="btn-reset-records" class="btn btn-danger btn-sm" type="button">BORRAR RÉCORDS</button>
+              </div>
+            </div>
+            <div class="settings-note">Los ajustes y los récords se guardan en este dispositivo. La música comienza tras tu primer toque o clic.</div>
+          </div>
+        </div>
+        <div class="manual-foot"><span>Los datos del arsenal y del bestiario son confidenciales del Alto Mando.</span><span><kbd>Esc</kbd> para volver</span></div>
+      </div>
+    </section>
+
+    <!-- ================= PAUSA ================= -->
+    <section id="screen-pause" class="screen screen-pause" aria-label="Pausa">
+      <div class="panel pause-panel">
+        <div class="panel-kicker">SISTEMA EN ESPERA</div>
+        <h2 class="panel-title">PAUSA</h2>
+        <div class="pause-stats">
+          <div class="pstat"><span>PUNTUACIÓN</span><b id="pause-score">0</b></div>
+          <div class="pstat"><span>SECTOR</span><b id="pause-sector">01</b></div>
+          <div class="pstat"><span>TIEMPO</span><b id="pause-time">00:00</b></div>
+        </div>
+        <div class="practice-pause-toggles">
+          <button class="toggle mini" data-toggle="music" type="button" role="switch" aria-checked="true"><i class="tg-dot"></i><span class="tg-label">Música</span></button>
+          <button class="toggle mini" data-toggle="sfx" type="button" role="switch" aria-checked="true"><i class="tg-dot"></i><span class="tg-label">Sonido</span></button>
+          <button class="toggle mini" data-toggle="autoFire" type="button" role="switch" aria-checked="false"><i class="tg-dot"></i><span class="tg-label">Auto-disparo</span></button>
+        </div>
+        <div class="panel-actions col">
+          <button id="btn-resume" class="btn btn-primary" type="button">CONTINUAR <span class="mc-arrow">▶</span></button>
+          <button id="btn-finish-practice" class="btn btn-secondary" type="button">FINALIZAR PRÁCTICA</button>
+          <button id="btn-pause-exit" class="btn btn-ghost" type="button">SALIR AL MENÚ</button>
+        </div>
+        <div class="pause-hint"><kbd>P</kbd> o <kbd>Esc</kbd> para continuar</div>
+      </div>
+    </section>
+
+    <!-- ================= RESULTADOS ================= -->
+    <section id="screen-results" class="screen screen-results" aria-label="Resultados">
+      <div class="panel results-panel">
+        <div id="res-kicker" class="panel-kicker">ARCADE · FIN DE LA PARTIDA</div>
+        <h2 id="res-title" class="panel-title">NAVE DESTRUIDA</h2>
+        <div id="res-record" class="record-badge">★ ¡NUEVO RÉCORD! ★</div>
+        <div class="res-score-wrap">
+          <span class="res-score-label">PUNTUACIÓN FINAL</span>
+          <div id="res-score" class="res-score">0</div>
+        </div>
+        <div class="res-grid">
+          <div class="res-cell"><span>SECTOR ALCANZADO</span><b id="res-sector">01</b></div>
+          <div class="res-cell"><span>DERRIBOS</span><b id="res-kills">0</b></div>
+          <div class="res-cell"><span>TIEMPO DE VUELO</span><b id="res-time">00:00</b></div>
+          <div class="res-cell"><span>MEJOR COMBO</span><b id="res-combo">×1,00</b></div>
+          <div class="res-cell"><span>ARMA FINAL</span><b id="res-weapon">Pulso Nova</b></div>
+          <div class="res-cell"><span>RÉCORD</span><b id="res-best">0</b></div>
+        </div>
+        <div class="panel-actions">
+          <button id="btn-retry" class="btn btn-primary" type="button">REINTENTAR <span class="mc-arrow">▶</span></button>
+          <button id="btn-results-menu" class="btn btn-ghost" type="button">MENÚ PRINCIPAL</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

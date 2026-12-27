@@ -1,0 +1,109 @@
+// Comprobaciones estáticas de la web y la configuración (se ejecuta en CI y en local con `npm run check`)
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const WWW = join(ROOT, 'www');
+let errors = 0;
+let checked = 0;
+
+function ok(msg) {
+  console.log('  OK  ' + msg);
+}
+function fail(msg) {
+  errors++;
+  console.error('FALLO ' + msg);
+}
+
+function walkJs(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walkJs(p, out);
+    else if (name.endsWith('.js')) out.push(p);
+  }
+  return out;
+}
+
+// 1. Sintaxis de todos los módulos ES
+const jsFiles = walkJs(WWW);
+for (const file of jsFiles) {
+  const rel = file.slice(ROOT.length + 1).replace(/\\/g, '/');
+  const r = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+  checked++;
+  if (r.status === 0) ok('sintaxis ' + rel);
+  else fail('sintaxis ' + rel + '\n' + (r.stderr || r.stdout));
+}
+
+// 2. Manifiesto PWA: JSON válido e iconos existentes
+let manifest = null;
+try {
+  manifest = JSON.parse(readFileSync(join(WWW, 'manifest.webmanifest'), 'utf8'));
+  ok('manifest.webmanifest es JSON válido');
+} catch (e) {
+  fail('manifest.webmanifest: ' + e.message);
+}
+if (manifest) {
+  for (const icon of manifest.icons || []) {
+    const p = join(WWW, icon.src);
+    if (existsSync(p)) ok('icono del manifiesto ' + icon.src);
+    else fail('falta el icono ' + icon.src + ' declarado en el manifiesto');
+  }
+  for (const key of ['name', 'start_url', 'display', 'icons']) {
+    if (!manifest[key]) fail('el manifiesto no define "' + key + '"');
+  }
+}
+
+// 3. Service worker: todos los recursos precargados existen
+const sw = readFileSync(join(WWW, 'sw.js'), 'utf8');
+const assetsBlock = sw.match(/const\s+ASSETS\s*=\s*\[([\s\S]*?)\];/);
+if (!assetsBlock) {
+  fail('no se encontró la lista ASSETS en sw.js');
+} else {
+  const entries = [...assetsBlock[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]);
+  if (!entries.length) fail('ASSETS está vacía en sw.js');
+  for (const entry of entries) {
+    if (entry === './') continue;
+    const rel = entry.replace(/^\.\//, '');
+    if (existsSync(join(WWW, rel))) ok('sw.js precachea ' + rel);
+    else fail('sw.js precachea un archivo inexistente: ' + entry);
+  }
+}
+
+// 4. index.html: recursos locales referenciados
+const html = readFileSync(join(WWW, 'index.html'), 'utf8');
+const refs = new Set();
+for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+  const ref = m[1];
+  if (/^(https?:|data:|mailto:|#|\/\/)/.test(ref)) continue;
+  refs.add(ref.split(/[?#]/)[0]);
+}
+for (const ref of refs) {
+  const p = join(WWW, ref);
+  if (existsSync(p)) ok('index.html referencia ' + ref);
+  else fail('index.html referencia un archivo inexistente: ' + ref);
+}
+
+// 5. Configuración de Capacitor
+try {
+  const cap = JSON.parse(readFileSync(join(ROOT, 'capacitor.config.json'), 'utf8'));
+  if (cap.webDir && existsSync(join(ROOT, cap.webDir))) ok('capacitor.config.json → webDir "' + cap.webDir + '"');
+  else fail('capacitor.config.json apunta a un webDir inexistente: ' + cap.webDir);
+  if (cap.appId) ok('appId ' + cap.appId);
+  else fail('capacitor.config.json no define appId');
+} catch (e) {
+  fail('capacitor.config.json: ' + e.message);
+}
+
+// 6. Proyecto Android presente (para compilar el APK)
+const manifestPath = join(ROOT, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
+if (existsSync(manifestPath)) ok('proyecto Android presente');
+else fail('falta android/app/src/main/AndroidManifest.xml');
+
+console.log('');
+if (errors) {
+  console.error(`Comprobación fallida: ${errors} error(es) (${checked} archivos JS revisados).`);
+  process.exit(1);
+}
+console.log(`Todo correcto: ${checked} archivos JS y ${refs.size + 1} recursos referenciados verificados.`);

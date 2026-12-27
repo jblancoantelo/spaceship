@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Vanguardia Nebular</string>
+    <string name="title_activity_main">Vanguardia Nebular</string>
+    <string name="package_name">com.vanguardia.nebular</string>
+    <string name="custom_url_scheme">com.vanguardia.nebular</string>
+</resources>

@@ -1,0 +1,12 @@
+{
+  "appId": "com.vanguardia.nebular",
+  "appName": "Vanguardia Nebular",
+  "webDir": "www",
+  "backgroundColor": "#05030f",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#05030f"
+  }
+}
