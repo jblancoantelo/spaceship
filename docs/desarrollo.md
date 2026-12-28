@@ -42,11 +42,15 @@ npm run check        # sintaxis de los módulos ES, manifiesto PWA, recursos de 
 │   │   ├── player.js          HALCÓN-7: movimiento, armas, escudo, impulso, EMP
 │   │   ├── waves.js           Director de oleadas por sector
 │   │   ├── game.js            Núcleo: estados, colisiones, puntuación, combos, modo práctica
-│   │   ├── ui.js              HUD, menús, manual, pausa, resultados y controles táctiles
+│   │   ├── ui.js              HUD, menús, manual, novedades, pausa, resultados y controles táctiles
+│   │   ├── version.js         Versión y fecha de compilación incrustadas (las actualiza npm run bump)
+│   │   ├── changelog-data.js  Notas del changelog generadas desde CHANGELOG.md (tools/build-meta.mjs)
+│   │   ├── update.js          Comprobación de actualizaciones: service worker (web) y releases de GitHub (APK)
 │   │   └── main.js            Arranque, bucle principal y registro del service worker
 │   ├── assets/fonts/          Orbitron y Rajdhani (woff2, locales)
 │   ├── icons/                 Iconos PWA y Android generados
 │   ├── manifest.webmanifest   Manifiesto PWA
+│   ├── version.json           Versión publicada para que la web detecte actualizaciones (no se cachea)
 │   └── sw.js                  Service worker (caché sin conexión; solo en la versión web)
 ├── android/                   Proyecto nativo generado por Capacitor
 │   └── app/src/main/           Manifest, MainActivity (inmersión), recursos, iconos y splash
@@ -57,6 +61,8 @@ npm run check        # sintaxis de los módulos ES, manifiesto PWA, recursos de 
 │   ├── check.mjs              Comprobaciones de sintaxis, manifiesto, service worker, recursos y changelog (npm run check)
 │   ├── bump-version.mjs       Sube la versión en npm, Android y el pie del menú (npm run bump)
 │   ├── make_icons.py          Genera los iconos web (Pillow)
+│   ├── build-meta.mjs         Genera www/js/changelog-data.js desde CHANGELOG.md (npm run meta)
+│   ├── write-version.mjs      Escribe www/version.json en el despliegue
 │   └── make_android_assets.py Genera iconos de lanzador, splash y colores de Android
 ├── .github/workflows/
 │   ├── ci.yml                 Integración continua: comprueba la web en cada push a main y en cada PR

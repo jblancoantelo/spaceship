@@ -1,5 +1,8 @@
 // Service worker de Vanguardia Nebular (web). En la app de Capacitor no se registra.
-const CACHE = 'vanguardia-nebular-v1';
+// La caché lleva la versión publicada: `npm run bump` actualiza CACHE para que
+// el navegador detecte el service worker nuevo. La activación es manual:
+// la app avisa y el usuario decide cuándo descargar la actualización.
+const CACHE = 'vanguardia-nebular-v1.1.0';
 const ASSETS = [
   './',
   './index.html',
@@ -20,6 +23,9 @@ const ASSETS = [
   './js/waves.js',
   './js/game.js',
   './js/ui.js',
+  './js/version.js',
+  './js/changelog-data.js',
+  './js/update.js',
   './assets/fonts/orbitron.woff2',
   './assets/fonts/rajdhani-500.woff2',
   './assets/fonts/rajdhani-600.woff2',
@@ -37,10 +43,18 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
+      .then((cache) =>
+        cache.addAll(ASSETS.map((url) => (url === './' ? './' : new Request(url, { cache: 'reload' }))))
+      )
+      .catch(() => {})
   );
+  // Sin skipWaiting(): espera a que el usuario pulse «Descargar actualización».
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -57,6 +71,14 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // version.json siempre se consulta en red: nunca se cachea.
+  if (url.pathname.endsWith('/version.json')) {
+    event.respondWith(
+      fetch(new Request(req, { cache: 'no-store' })).catch(() => Response.error())
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((hit) => {

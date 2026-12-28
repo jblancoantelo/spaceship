@@ -9,6 +9,75 @@ import { clamp, fmt, fmtTime, pad2, TAU, rand, withAlpha, saveJSON } from './uti
 import { drawGlow, drawWeaponGlyph } from './gfx.js';
 import { Player } from './player.js';
 import { SCORES_KEY } from './game.js';
+import { CHANGELOG_ENTRIES } from './changelog-data.js';
+import { APP_VERSION, BUILD_TIME } from './version.js';
+import {
+  updateState, subscribeUpdates, checkForUpdate, applyUpdate, formatBuildTime,
+} from './update.js';
+
+// ---------- Render de novedades (CHANGELOG.md incrustado) ----------
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[ch]));
+}
+
+function inlineMarkdown(text) {
+  const escaped = escapeHtml(text);
+  return escaped.replace(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)\s]+\))/g, (match) => {
+    if (match.startsWith('**')) return `<strong>${match.slice(2, -2)}</strong>`;
+    if (match.startsWith('`')) return `<code>${match.slice(1, -1)}</code>`;
+    const link = /^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/.exec(match);
+    return link ? `<a href="${link[2]}" target="_blank" rel="noopener noreferrer">${link[1]}</a>` : match;
+  });
+}
+
+function renderChangelogTable(rows) {
+  if (!rows.length) return '';
+  const [head, ...body] = rows;
+  const thead = `<thead><tr>${head.map((cell) => `<th>${inlineMarkdown(cell)}</th>`).join('')}</tr></thead>`;
+  const tbody = `<tbody>${body.map((row) => `<tr>${row.map((cell) => `<td>${inlineMarkdown(cell)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  return `<table class="cl-table">${thead}${tbody}</table>`;
+}
+
+function formatChangelogDate(date) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date));
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : String(date);
+}
+
+function renderChangelogEntry(entry, current = false) {
+  const parts = [];
+  parts.push(`<div class="cl-head">
+    <span class="cl-badge${current ? ' current' : ''}">${entry.version ? `v${escapeHtml(entry.version)}` : escapeHtml(entry.date)}</span>
+    <span class="cl-date">${formatChangelogDate(entry.date)}</span>
+    ${entry.title ? `<span class="cl-title">${inlineMarkdown(entry.title)}</span>` : ''}
+  </div>`);
+  if (entry.rows && entry.rows.length) parts.push(renderChangelogTable(entry.rows));
+  if (entry.paragraphs && entry.paragraphs.length) {
+    parts.push(entry.paragraphs.map((p) => `<p class="cl-p">${inlineMarkdown(p)}</p>`).join(''));
+  }
+  if (entry.items && entry.items.length) {
+    parts.push(`<ul class="cl-list">${entry.items.map((item) => `<li>${inlineMarkdown(item)}</li>`).join('')}</ul>`);
+  }
+  for (const group of entry.groups || []) {
+    parts.push('<div class="cl-group">');
+    parts.push(`<div class="cl-group-title">${escapeHtml(group.title)}</div>`);
+    if (group.paragraphs.length) {
+      parts.push(group.paragraphs.map((p) => `<p class="cl-p">${inlineMarkdown(p)}</p>`).join(''));
+    }
+    if (group.rows.length) parts.push(renderChangelogTable(group.rows));
+    if (group.items.length) {
+      parts.push(`<ul class="cl-list">${group.items.map((item) => `<li>${inlineMarkdown(item)}</li>`).join('')}</ul>`);
+    }
+    parts.push('</div>');
+  }
+  return `<article class="cl-entry">${parts.join('')}</article>`;
+}
+
+function currentVersionEntry() {
+  const matches = CHANGELOG_ENTRIES.filter((entry) => entry.version === APP_VERSION);
+  return matches[0] || CHANGELOG_ENTRIES[0] || null;
+}
 
 const fmtNum = (v) => String(v).replace('.', ',');
 const fmtMult = (m) => fmtNum(Math.round(m * 100) / 100);
@@ -89,11 +158,14 @@ export class UI {
     this.initHudArt();
     this.buildPracticeSetup();
     this.buildManualArt();
+    this.buildUpdatesPanel();
     this.paintMenuShip();
     this.syncToggles();
     this.refreshRecords();
     this.showScreen('menu');
     this.syncStage();
+    subscribeUpdates(() => this.renderUpdateState());
+    this.renderUpdateState();
 
     // Primer gesto: desbloquea el audio (política de autoplay)
     this._kick = () => { this.audio.init(); this.audio.resume(); };
@@ -111,6 +183,15 @@ export class UI {
     $('btn-practice-open').addEventListener('click', () => this.openPracticeSetup());
     $('btn-manual').addEventListener('click', () => this.openManual());
     $('btn-manual-close').addEventListener('click', () => this.closeManual());
+    $('btn-news').addEventListener('click', () => this.openManual('updates'));
+    $('btn-check-update').addEventListener('click', () => {
+      this.audio.play('ui');
+      checkForUpdate();
+    });
+    $('btn-apply-update').addEventListener('click', () => {
+      this.audio.play('ui');
+      applyUpdate();
+    });
 
     $('btn-practice-back').addEventListener('click', () => this.closePracticeSetup());
     $('btn-practice-start').addEventListener('click', () => {
@@ -565,7 +646,8 @@ export class UI {
     if (body) body.scrollTop = 0;
   }
 
-  openManual() {
+  openManual(tab) {
+    if (tab) this.manualTab = tab;
     this.showScreen('manual');
     this.setManualTab(this.manualTab);
     this.audio.play('ui');
@@ -575,6 +657,49 @@ export class UI {
     this.showScreen('menu');
     this.refreshRecords();
     this.audio.play('ui');
+  }
+
+  buildUpdatesPanel() {
+    const versionEl = this.$('upd-version');
+    if (versionEl) versionEl.textContent = `v${APP_VERSION}`;
+    const buildEl = this.$('upd-build');
+    if (buildEl) {
+      buildEl.textContent = BUILD_TIME ? `Compilación: ${formatBuildTime(BUILD_TIME)}` : '';
+    }
+    const current = currentVersionEntry();
+    const currentEl = this.$('upd-current');
+    if (currentEl) {
+      currentEl.innerHTML = current
+        ? renderChangelogEntry(current, true)
+        : '<p class="cl-p">No hay notas disponible para esta versión.</p>';
+    }
+    const historyEl = this.$('upd-history-list');
+    if (historyEl) {
+      historyEl.innerHTML = CHANGELOG_ENTRIES.length
+        ? CHANGELOG_ENTRIES.map((entry) => renderChangelogEntry(entry, entry.version === APP_VERSION)).join('')
+        : '<p class="cl-p">Todavía no hay historial de versiones.</p>';
+    }
+  }
+
+  renderUpdateState(state = updateState) {
+    const checkBtn = this.$('btn-check-update');
+    const applyBtn = this.$('btn-apply-update');
+    const statusEl = this.$('upd-status');
+    const dot = this.$('menu-update-dot');
+    if (checkBtn) {
+      checkBtn.disabled = !!state.checking;
+      checkBtn.textContent = state.checking ? 'BUSCANDO…' : 'BUSCAR ACTUALIZACIÓN';
+    }
+    if (applyBtn) {
+      applyBtn.hidden = !state.updateAvailable;
+      applyBtn.textContent = state.native ? 'DESCARGAR APK' : 'DESCARGAR ACTUALIZACIÓN';
+      applyBtn.disabled = !!state.applying;
+    }
+    if (statusEl) {
+      statusEl.className = `upd-status${state.status ? ' is-' + state.status : ''}`;
+      statusEl.textContent = state.message || 'Pulsa «Buscar actualización» para consultar si hay una versión nueva.';
+    }
+    if (dot) dot.hidden = !state.updateAvailable;
   }
 
   buildManualArt() {

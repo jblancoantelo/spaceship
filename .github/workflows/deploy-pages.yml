@@ -28,6 +28,14 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Generar version.json con la fecha de despliegue
+        run: node tools/write-version.mjs
+
       - name: Configurar Pages
         uses: actions/configure-pages@v6
 

@@ -17,6 +17,8 @@ El repositorio incluye tres workflows en `.github/workflows/`:
 - Dirección: <https://jblancoantelo.github.io/spaceship/>
 - La web usa **rutas relativas** en `index.html`, el manifiesto y `sw.js`, así que funciona igual en la raíz de un dominio que en la subruta `/spaceship/` (el *service worker* queda con ámbito `/spaceship/`).
 - En este repositorio ya está activado (**Settings → Pages → Build and deployment → Source: GitHub Actions**); si se recrea el repositorio, basta con activarlo así una vez. A partir de ahí, cada push a `main` que pase el CI se publica solo. También puedes lanzar el despliegue manualmente desde **Actions → Desplegar en GitHub Pages → Run workflow**.
+- Antes de empaquetar `www/`, el workflow ejecuta `node tools/write-version.mjs` para escribir `www/version.json` con la versión de `package.json` y la fecha del despliegue. La app consulta ese fichero sin caché para avisar de que hay una versión nueva; el service worker cambia el nombre de su caché en cada `npm run bump` y espera a que el usuario pulse **Descargar actualización**.
+- El **APK** consulta `https://api.github.com/repos/jblancoantelo/spaceship/releases/latest` y, si la etiqueta es mayor que la versión instalada, abre en el navegador la descarga del `VanguardiaNebular-vX.Y.Z.apk` de esa release.
 
 ## APK en GitHub Releases
 

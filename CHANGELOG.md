@@ -31,6 +31,50 @@ Formato de cada entrada:
 
 La entrada **1.0.0** agrupa los commits de la publicación inicial.
 
+## [2026-12-28] — Notas de versión, historial y actualizaciones en web y APK
+
+| Cambio | Detalle |
+|--------|---------|
+| `www/index.html` | Nueva pestaña «Novedades» en el Manual de vuelo y botón «NOVEDADES» en el menú principal con indicador de actualización |
+| `www/js/update.js` | Comprobación de actualizaciones: `version.json` y service worker en web; release más reciente de GitHub y descarga del APK con el plugin Browser en Android |
+| `www/js/changelog-data.js` | Notas del changelog incrustadas como módulo ES, generadas desde `CHANGELOG.md` |
+| `www/js/ui.js` | Render del historial de versiones, notas de la versión instalada, estado de comprobación y botones de actualización |
+| `www/js/version.js` | Versión y fecha de compilación incrustadas, gestionadas por `npm run bump` |
+| `www/sw.js` | Sin `skipWaiting` automático, activación por mensaje `SKIP_WAITING`, caché con la versión y `version.json` siempre desde la red |
+| `www/css/style.css` | Estilos de novedades, tablas del changelog, estados y aviso del menú |
+| `tools/build-meta.mjs`, `tools/write-version.mjs` | Generación reproducible de `changelog-data.js` y `version.json` |
+| `tools/bump-version.mjs`, `tools/check.mjs` | El bump actualiza `version.js`, `version.json`, la caché del service worker y el changelog incrustado; el check verifica su coherencia |
+| `www/js/main.js` | El registro del service worker pasa al módulo de actualizaciones |
+| `.github/workflows/deploy-pages.yml` | Genera `version.json` con la fecha de despliegue antes de publicar |
+| `package.json`, `package-lock.json` | Nuevo script `meta` y plugin `@capacitor/browser` para abrir la descarga del APK |
+| `README.md`, `docs/desarrollo.md`, `docs/publicacion.md` | Documentación de novedades, actualizaciones y ficheros nuevos |
+| `CHANGELOG.md` | Nueva entrada para esta versión |
+| `package.json`, `package-lock.json`, `android/app/build.gradle`, `www/index.html` | Versión 1.0.5 → 1.1.0 (`versionName` `1.1.0`, `versionCode` 7 y pie del menú `v1.1.0`) |
+
+### Añadido
+- **Novedades de la versión actual**: el panel muestra la versión instalada, su fecha de compilación y las notas de esa versión extraídas de `CHANGELOG.md`.
+- **Historial completo**: sección desplegable con todas las versiones del changelog, de la más reciente a la más antigua.
+- **Buscar actualización**:
+  - En la web: consulta `version.json` sin caché, fuerza `reg.update()` del service worker y avisa si hay una compilación nueva esperando; el botón **Descargar actualización** activa el service worker nuevo y recarga la página.
+  - En el APK: consulta la última release de GitHub, compara versiones semver y el botón **Descargar APK** abre la descarga del `VanguardiaNebular-vX.Y.Z.apk` en el navegador del dispositivo.
+- Indicador dorado en el botón **NOVEDADES** del menú cuando hay una actualización disponible en la web.
+
+### Cambiado
+- El service worker ya no se activa solo al instalarse: queda esperando y nada se recarga hasta que el usuario decide actualizar.
+- La caché del service worker pasa a llamarse `vanguardia-nebular-vX.Y.Z` y se actualiza automáticamente en cada `npm run bump`.
+- El historial que se muestra en la app se genera con `npm run meta` (y automáticamente en el bump) a partir de `CHANGELOG.md`.
+
+### Por qué hacía falta
+- Los usuarios no tenían forma de consultar qué incluye la versión que están usando ni el historial de cambios.
+- En la web una versión nueva quedaba en caché hasta una recarga manual y no había ninguna comprobación visible; en el APK no existía ningún aviso ni enlace de descarga de la última release.
+
+### Qué se hizo
+- Se adaptó el enfoque de Consumo Luz (service worker en modo aviso, `version.json`, changelog incrustado y sección de versión con comprobar/descargar) a la web estática sin bundler de Vanguardia Nebular y se añadió la rama nativa de Capacitor con la API de releases de GitHub.
+- Se generan `www/js/changelog-data.js` y `www/version.json` de forma reproducible, y `npm run check` falla si no coinciden con `CHANGELOG.md` y `package.json`.
+- Verificado con `npm run check` y revisión del panel en la web.
+
+- Versión **1.1.0**.
+
 ## [2026-12-28] — Agranda el menú principal en móvil
 
 | Cambio | Detalle |

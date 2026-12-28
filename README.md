@@ -129,6 +129,7 @@ Al derrotar a un jefe hay cámara lenta, se limpian los proyectiles enemigos y s
 - **Bonus de sector**: al despejar un sector ganas `500 + 100 × sector` puntos, más 1.500 extra tras un jefe, y se limpian los proyectiles enemigos.
 - **Récords y ajustes**: se guardan en el dispositivo. Puedes borrar los récords desde **Manual de vuelo → Ajustes** (pide confirmación en dos pasos).
 - **Ajustes**: música, efectos de sonido y auto-disparo. La música y los efectos se generan en tiempo real; no hay archivos de audio externos.
+- **Novedades y actualizaciones**: desde **Manual de vuelo → Novedades** (o con el botón **NOVEDADES** del menú) se ven las notas de la versión instalada, el historial completo de versiones incrustado desde `CHANGELOG.md` y el botón **Buscar actualización**. En la web descarga la nueva compilación con el service worker y recarga; en el APK consulta la última release de GitHub y abre la descarga del APK en el navegador.
 
 ---
 

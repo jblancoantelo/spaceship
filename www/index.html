@@ -149,6 +149,7 @@
 
           <div class="menu-secondary">
             <button id="btn-manual" class="btn btn-ghost" type="button">MANUAL DE VUELO</button>
+            <button id="btn-news" class="btn btn-ghost" type="button">NOVEDADES <i id="menu-update-dot" class="upd-dot" hidden></i></button>
             <div class="menu-toggles">
               <button class="toggle mini" data-toggle="music" type="button" role="switch" aria-checked="true"><i class="tg-dot"></i><span class="tg-label">Música</span></button>
               <button class="toggle mini" data-toggle="sfx" type="button" role="switch" aria-checked="true"><i class="tg-dot"></i><span class="tg-label">Sonido</span></button>
@@ -156,7 +157,7 @@
             </div>
           </div>
 
-          <div class="menu-foot">v1.0.5 · Web y Android · Teclado o táctil</div>
+          <div class="menu-foot">v1.1.0 · Web y Android · Teclado o táctil</div>
         </div>
 
         <aside class="menu-aside">
@@ -245,6 +246,7 @@
           <button class="tab" data-tab="arsenal" role="tab" type="button">Arsenal</button>
           <button class="tab" data-tab="bestiary" role="tab" type="button">Bestiario</button>
           <button class="tab" data-tab="settings" role="tab" type="button">Ajustes</button>
+          <button class="tab" data-tab="updates" role="tab" type="button">Novedades</button>
         </div>
 
         <div class="tab-body">
@@ -307,6 +309,30 @@
               </div>
             </div>
             <div class="settings-note">Los ajustes y los récords se guardan en este dispositivo. La música comienza tras tu primer toque o clic.</div>
+          </div>
+
+          <!-- Novedades y actualizaciones -->
+          <div class="tab-panel" data-panel="updates">
+            <div class="upd-card">
+              <div class="upd-head">
+                <div>
+                  <div class="upd-kicker">CENTRO DE ACTUALIZACIONES</div>
+                  <div class="upd-version">Versión instalada: <b id="upd-version">—</b></div>
+                  <div id="upd-build" class="upd-build"></div>
+                </div>
+                <div class="upd-actions">
+                  <button id="btn-check-update" class="btn btn-secondary btn-sm" type="button">BUSCAR ACTUALIZACIÓN</button>
+                  <button id="btn-apply-update" class="btn btn-primary btn-sm" type="button" hidden>DESCARGAR ACTUALIZACIÓN</button>
+                </div>
+              </div>
+              <div id="upd-status" class="upd-status" role="status">Pulsa «Buscar actualización» para consultar si hay una versión nueva.</div>
+            </div>
+            <div class="upd-section-title">CAMBIOS DE ESTA VERSIÓN</div>
+            <div id="upd-current" class="changelog-entry"></div>
+            <details class="upd-history">
+              <summary>HISTORIAL COMPLETO DE VERSIONES</summary>
+              <div id="upd-history-list" class="changelog-history"></div>
+            </details>
           </div>
         </div>
         <div class="manual-foot"><span>Los datos del arsenal y del bestiario son confidenciales del Alto Mando.</span><span><kbd>Esc</kbd> para volver</span></div>

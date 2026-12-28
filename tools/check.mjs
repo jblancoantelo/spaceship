@@ -112,6 +112,29 @@ try {
   else if (new Set(versions).size !== versions.length) fail('CHANGELOG.md repite alguna versión');
   else if (versions[0] !== pkg.version) fail(`la última versión de CHANGELOG.md (${versions[0]}) no coincide con package.json (${pkg.version})`);
   else ok(`CHANGELOG.md tiene ${entries} entradas y su última versión (${versions[0]}) coincide con package.json`);
+
+  // Metadatos de versión y actualizaciones incrustados en la app
+  const versionJs = readFileSync(join(WWW, 'js', 'version.js'), 'utf8');
+  const versionConst = /export const APP_VERSION = '([^']+)'/.exec(versionJs);
+  if (versionConst && versionConst[1] === pkg.version) ok(`www/js/version.js declara v${pkg.version}`);
+  else fail(`www/js/version.js debe declarar APP_VERSION '${pkg.version}' (ejecuta npm run bump)`);
+
+  if (existsSync(join(WWW, 'version.json'))) {
+    const versionJson = JSON.parse(readFileSync(join(WWW, 'version.json'), 'utf8'));
+    if (versionJson.version === pkg.version) ok(`www/version.json coincide con v${pkg.version}`);
+    else fail(`www/version.json (${versionJson.version}) no coincide con package.json (${pkg.version})`);
+  } else {
+    fail('falta www/version.json (se genera con npm run bump)');
+  }
+
+  const cacheConst = /const CACHE = '([^']+)'/.exec(sw);
+  const expectedCache = `vanguardia-nebular-v${pkg.version}`;
+  if (cacheConst && cacheConst[1] === expectedCache) ok(`caché del service worker: ${expectedCache}`);
+  else fail(`sw.js debe usar CACHE = '${expectedCache}' (ejecuta npm run bump)`);
+
+  const meta = spawnSync(process.execPath, [join(ROOT, 'tools', 'build-meta.mjs'), '--check'], { encoding: 'utf8' });
+  if (meta.status === 0) ok('www/js/changelog-data.js está al día con CHANGELOG.md');
+  else fail('www/js/changelog-data.js está desactualizado; ejecuta npm run meta');
 } catch (e) {
   fail('versión y changelog: ' + e.message);
 }
