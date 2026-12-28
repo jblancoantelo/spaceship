@@ -1653,6 +1653,67 @@ kbd {
 .results-panel .panel-actions .btn { flex: 1; }
 
 /* ============================================================
+   Menú principal en móvil (pantallas táctiles o poca altura)
+   Agranda tipografía, tarjetas y controles para aprovechar el
+   escenario 16:9 y que el texto sea legible en el teléfono.
+   ============================================================ */
+@media (orientation: landscape) and (pointer: coarse), (orientation: landscape) and (max-height: 480px) {
+  .menu-layout {
+    grid-template-columns: minmax(0, 1fr) 29cqw;
+    gap: 2cqw;
+    padding: 1.8cqw 2.2cqw 1.6cqw 2.4cqw;
+  }
+  .brand-kicker { font-size: 1.05cqw; margin-bottom: 0.75cqw; }
+  .brand-kicker i { width: 2.1cqw; }
+  .brand-title { font-size: 5.8cqw; }
+  .brand-title .bt-2 { margin-top: 0.2cqw; }
+  .brand-sub {
+    font-size: 1.72cqw;
+    line-height: 1.35;
+    margin: 0.8cqw 0 1.05cqw;
+    max-width: 58cqw;
+  }
+  .mode-cards { max-width: none; gap: 1.15cqw; }
+  .mode-card {
+    min-height: 16.8cqw;
+    padding: 1.45cqw 1.55cqw 1.25cqw;
+    gap: 0.5cqw;
+  }
+  .mc-tag { font-size: 1cqw; }
+  .mc-record { font-size: 1.15cqw; }
+  .mc-record b { font-size: 1.25cqw; }
+  .mc-name { font-size: 3.05cqw; }
+  .mc-desc { font-size: 1.45cqw; line-height: 1.32; }
+  .mc-cta { font-size: 1.35cqw; padding-top: 0.65cqw; margin-top: 0.25cqw; }
+  .mc-arrow { font-size: 1.15cqw; }
+
+  .menu-secondary { margin-top: 1.1cqw; gap: 0.75cqw; }
+  .menu-secondary .btn { min-height: 3.9cqw; padding: 0.85cqw 1.55cqw; font-size: 1.2cqw; }
+  .menu-toggles { gap: 0.6cqw; }
+  .toggle.mini { min-height: 3.9cqw; padding: 0.65cqw 0.95cqw; font-size: 1.15cqw; gap: 0.5cqw; }
+  .menu-toggles .toggle .tg-dot { width: 1.9cqw; height: 1.02cqw; }
+  .menu-toggles .toggle .tg-dot::after { top: 0.15cqw; left: 0.15cqw; width: 0.72cqw; height: 0.72cqw; }
+  .menu-toggles .toggle[aria-checked='true'] .tg-dot::after { transform: translateX(0.88cqw); }
+  .menu-foot { font-size: 1.05cqw; margin-top: 0.95cqw; }
+
+  .ship-card { width: 28.6cqw; padding: 1.25cqw 1.35cqw 1.2cqw; }
+  .sc-kicker { font-size: 0.8cqw; margin-bottom: 0.25cqw; }
+  .sc-name { font-size: 2.15cqw; }
+  .sc-badge { font-size: 0.82cqw; padding: 0.34cqw 0.65cqw; }
+  .ship-canvas { height: 13.4cqw; margin: 0.45cqw 0 0.4cqw; }
+  .sc-stats { gap: 0.5cqw; margin-bottom: 0.9cqw; }
+  .stat { font-size: 1.08cqw; gap: 0.7cqw; }
+  .stat span { width: 6.8cqw; }
+  .stat-bar { height: 0.52cqw; }
+  .sc-keys { gap: 0.36cqw; padding-top: 0.8cqw; font-size: 1.02cqw; }
+  .sc-keyrow { gap: 0.4cqw; padding: 0.34cqw 0.6cqw; }
+  .sc-combo { gap: 0.26cqw; }
+  .sc-combo kbd { font-size: 0.88cqw; padding: 0.3cqw 0.46cqw; }
+  .sc-combo em { font-size: 0.9cqw; }
+  .sc-label { font-size: 0.78cqw; }
+}
+
+/* ============================================================
    Aviso de rotación (móvil en vertical)
    ============================================================ */
 #rotate-hint { display: none; }

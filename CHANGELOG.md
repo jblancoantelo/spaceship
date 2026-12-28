@@ -31,6 +31,27 @@ Formato de cada entrada:
 
 La entrada **1.0.0** agrupa los commits de la publicación inicial.
 
+## [2026-12-28] — Agranda el menú principal en móvil
+
+| Cambio | Detalle |
+|--------|---------|
+| `www/css/style.css` | Nuevo bloque `@media` para pantallas táctiles o de poca altura en horizontal que amplía tipografías, tarjetas de modo, botones, interruptores y tarjeta de la nave del menú principal |
+| `CHANGELOG.md` | Nueva entrada para esta versión |
+| `package.json`, `package-lock.json`, `android/app/build.gradle`, `www/index.html` | Versión 1.0.4 → 1.0.5 (`versionName` `1.0.5`, `versionCode` 6 y pie del menú `v1.0.5`) |
+
+### Cambiado
+- En móvil en horizontal el menú principal aprovecha mejor el escenario 16:9: título, subtítulo, descripciones y llamadas a la acción se ven más grandes, las tarjetas de modo son más anchas y altas y los botones e interruptores tienen mayor superficie táctil.
+- La tarjeta de la nave también crece y el diseño de escritorio permanece intacto.
+
+### Por qué hacía falta
+- En el teléfono el menú se veía demasiado pequeño y dejaba espacio libre alrededor, con textos de difícil lectura y botones pequeños.
+
+### Qué se hizo
+- Se añadió una media query que se activa en horizontal con puntero táctil o con una altura de ventana de hasta 480 px: ensancha la columna principal, reduce márgenes y aumenta proporcionalmente las medidas en `cqw` del menú principal sin salirse del escenario.
+- Se verificó en viewport móvil de 844×390 y en escritorio de 1280×720, sin desbordes ni cambios en el diseño de escritorio.
+
+- Versión **1.0.5**.
+
 ## [2026-12-27] — Mueve la documentación técnica del README a docs/ y la enlaza desde AGENTS.md
 
 | Cambio | Detalle |
