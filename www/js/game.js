@@ -429,7 +429,7 @@ export class Game {
     const wdt = dt * this.worldScale();
 
     if (this.mode === 'practice') {
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < WEAPON_ORDER.length; i++) {
         if (this.input.consumeJust('weapon' + i)) this.selectWeapon(WEAPON_ORDER[i], true);
       }
     }

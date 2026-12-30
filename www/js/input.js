@@ -1,7 +1,7 @@
 // ============================================================
 //  Entrada: teclado + joystick táctil (mitad izquierda) + botones
 // ============================================================
-import { W, H } from './config.js';
+import { W, H, WEAPON_ORDER } from './config.js';
 
 const KEYMAP = {
   left: ['ArrowLeft', 'KeyA'],
@@ -37,7 +37,7 @@ export class Input {
       if (!this.enabled) return;
       if (KEYMAP.dash.includes(code)) this.just.add('dash');
       if (KEYMAP.special.includes(code)) this.just.add('special');
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < WEAPON_ORDER.length; i++) {
         if (code === 'Digit' + (i + 1) || code === 'Numpad' + (i + 1)) this.just.add('weapon' + i);
       }
       // Cualquier tecla de juego indica que no estamos usando táctil

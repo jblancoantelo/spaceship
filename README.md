@@ -24,7 +24,7 @@ La experiencia clásica, pensada para puntuar y superar tu récord.
 Un laboratorio de pruebas sin castigo para dominar todas las armas.
 
 - **Vidas infinitas**, **escudo permanente de 5 celdas** y **EMP ilimitado** con 1 s de recarga.
-- Las **5 armas** están disponibles en **nivel 3** desde el principio: cámbialas con las teclas `1`–`5` o desde la barra inferior de la pantalla.
+- Las **6 armas** están disponibles en **nivel 3** desde el principio: cámbialas con las teclas `1`–`6` o desde la barra inferior de la pantalla.
 - Elige el **arma inicial** y el **sector de inicio** (1 a 25) antes de despegar. Los sectores múltiplos de 5 incluyen jefe.
 - También guarda tu mejor puntuación de práctica.
 - Desde la pausa puedes **Finalizar práctica** para ver el resumen de la sesión o **Salir al menú**.
@@ -43,7 +43,7 @@ El juego se pausa solo cuando la pestaña o la app pasa a segundo plano.
 | Disparar (mantener pulsado) | `Espacio` o `J` |
 | Impulso (esquiva invulnerable de 0,17 s) | `Shift` o `K` |
 | Pulso EMP (borra proyectiles y daña a todos) | `E` o `L` |
-| Cambiar de arma (solo Práctica) | `1`–`5` |
+| Cambiar de arma (solo Práctica) | `1`–`6` |
 | Pausa / reanudar | `P` o `Esc` |
 
 ### Táctil (móvil y tableta)
@@ -68,6 +68,7 @@ Todas las armas tienen 3 niveles (`NV1`, `NV2`, `NV3`). En Arcade se mejoran rec
 | **Misiles Enjambre** | `3` | Misiles guiados | 2–4 misiles que persiguen blancos y estallan en área. |
 | **Arco Tesla** | `4` | Rayo encadenado | Descarga rápida de corto alcance que salta entre enemigos cercanos (2–4 saltos). |
 | **Cañón de Fusión** | `5` | Orbe explosivo | Orbe lento que detona en una gran explosión. Devastador contra grupos y jefes. |
+| **Retrodisparo** | `6` | Abanico doble | Dispara abanicos de plasma hacia delante y por detrás de la nave a la vez. |
 
 ## Mejoras y recogibles
 

@@ -102,6 +102,16 @@ export class PlayerBullet {
           color: '#b388ff', kind: 'dot', glow: true, drag: 2,
         });
       }
+    } else if (this.kind === 'retro') {
+      this.trailT -= dt;
+      if (this.trailT <= 0) {
+        this.trailT = 0.035;
+        game.addParticle({
+          x: this.x - Math.cos(this.angle) * 10, y: this.y - Math.sin(this.angle) * 10 + rand(-2, 2),
+          vx: rand(-24, 24), vy: rand(-24, 24), life: rand(0.12, 0.24), size: rand(1.8, 3.2),
+          color: Math.random() < 0.5 ? '#ff4d6d' : '#ffb0bc', kind: 'dot', glow: true, drag: 2.2,
+        });
+      }
     }
 
     if (this.life <= 0) {
@@ -131,6 +141,26 @@ export class PlayerBullet {
         ctx.ellipse(1, 0, 9, 4.6, 0, 0, TAU);
         ctx.globalAlpha = 0.55;
         ctx.fill();
+        break;
+      }
+      case 'retro': {
+        drawGlow(ctx, 0, 0, 22, '#ff4d6d', 0.85);
+        ctx.fillStyle = '#ffe3e8';
+        ctx.beginPath();
+        ctx.moveTo(13, 0);
+        ctx.lineTo(2, -4.2);
+        ctx.lineTo(-9, -2.2);
+        ctx.lineTo(-5, 0);
+        ctx.lineTo(-9, 2.2);
+        ctx.lineTo(2, 4.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ff4d6d';
+        ctx.globalAlpha = 0.75;
+        ctx.beginPath();
+        ctx.ellipse(-1, 0, 8, 3, 0, 0, TAU);
+        ctx.fill();
+        ctx.globalAlpha = 1;
         break;
       }
       case 'prism': {
@@ -392,7 +422,7 @@ export class Pickup {
     if (data.kind === 'weapon') {
       this.color = WEAPONS[data.weapon].color;
       this.name = WEAPONS[data.weapon].name;
-      this.short = WEAPONS[data.weapon].name.split(' ')[0].toUpperCase();
+      this.short = data.weapon === 'retro' ? 'RETRO' : WEAPONS[data.weapon].name.split(' ')[0].toUpperCase();
     } else {
       this.color = PICKUPS[data.kind].color;
       this.name = PICKUPS[data.kind].name;

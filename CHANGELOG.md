@@ -31,6 +31,39 @@ Formato de cada entrada:
 
 La entrada **1.0.0** agrupa los commits de la publicación inicial.
 
+## [2026-12-31] — Nuevo arma Retrodisparo con fuego hacia delante y por detrás
+
+| Cambio | Detalle |
+|--------|---------|
+| `www/js/config.js` | Sexta arma `retro` en `WEAPON_ORDER`, definición en `WEAPONS`, estadísticas por nivel en `weaponStats` y color propio |
+| `www/js/player.js` | Disparo de `Retrodisparo`: abanico de plasma hacia delante y salva espejada por detrás de la nave, con partículas en ambos extremos |
+| `www/js/projectiles.js` | Nuevo proyectil `retro` con dibujo, estela y etiqueta corta «RETRO» en los recogibles |
+| `www/js/gfx.js` | Glifo del arma `retro` con doble chevrón y núcleo central |
+| `www/js/audio.js` | Efecto de sonido `shoot_retro` con su límite de repetición |
+| `www/js/ui.js` | Nombres cortos, etiqueta, descripción y formato de niveles para el arsenal y el selector de práctica |
+| `www/js/input.js`, `www/js/game.js` | Las teclas de selección de arma pasan a recorrer `WEAPON_ORDER` en lugar de un límite fijo de 5 |
+| `www/index.html`, `www/css/style.css` | Textos de controles y práctica actualizados a 1–6 y seis armas; rejillas del selector y del arsenal a seis columnas |
+| `README.md` | Tabla de armas, controles y modo Práctica con el Retrodisparo y las teclas 1–6 |
+| `CHANGELOG.md` | Nueva entrada para esta versión |
+| `package.json`, `package-lock.json`, `android/app/build.gradle`, `www/index.html` | Versión 1.1.0 → 1.2.0 (`versionName` `1.2.0`, `versionCode` 8 y pie del menú `v1.2.0`) |
+
+### Añadido
+- **Retrodisparo**: sexta arma, disponible en Práctica con la tecla `6` o desde la barra inferior y como recogible en Arcade.
+- Dispara un abanico de plasma hacia delante y otro espejado hacia atrás en cada ráfaga, con 3, 4 o 5 proyectiles por sentido según el nivel.
+
+### Cambiado
+- El límite fijo de cinco armas en la entrada de teclado y en la selección de Práctica se sustituye por `WEAPON_ORDER`.
+- El selector de arma inicial, la barra de Práctica y el arsenal del manual se adaptan a seis columnas.
+
+### Por qué hacía falta
+- Faltaba una opción de fuego trasero que cubriera enemigos que quedan detrás de la nave tras un impulso o un sobrevuelo.
+
+### Qué se hizo
+- Se añadió el arma `retro` siguiendo la estructura de las existentes (configuración, disparo, proyectil, glifo, sonido, HUD y manual) y se actualizó la documentación de usuario y los textos de teclas.
+- Verificado con `npm run check`.
+
+- Versión **1.2.0**.
+
 ## [2026-12-28] — Notas de versión, historial y actualizaciones en web y APK
 
 | Cambio | Detalle |

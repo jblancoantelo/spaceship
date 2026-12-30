@@ -112,6 +112,20 @@ export function drawWeaponGlyph(ctx, id, s, color = '#ffffff') {
       ctx.stroke();
       break;
     }
+    case 'retro': {
+      ctx.lineWidth = s * 0.22;
+      for (const dir of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(dir * s * 0.22, -s * 0.62);
+        ctx.lineTo(dir * s * 0.72, 0);
+        ctx.lineTo(dir * s * 0.22, s * 0.62);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 0.18, 0, TAU);
+      ctx.fill();
+      break;
+    }
     case 'fusion':
     default: {
       ctx.lineWidth = s * 0.2;

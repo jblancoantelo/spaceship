@@ -354,6 +354,28 @@ export class Player {
         game.addParticle({ x: mx + 8, y: my, vx: -rand(70, 140), vy: rand(-40, 40), life: 0.22, size: 7, color: '#ff9ad2', kind: 'dot', glow: true, drag: 2 });
         break;
       }
+      case 'retro': {
+        const n = stats.count;
+        for (let i = 0; i < n; i++) {
+          const off = n === 1 ? 0 : (i / (n - 1) - 0.5) * stats.spread;
+          const vy = Math.sin(off) * stats.speed;
+          const vx = Math.cos(off) * stats.speed;
+          const yy = my + off * 54;
+          // Salva hacia delante
+          game.bullets.push(new PlayerBullet('retro', mx, yy, vx, vy, {
+            r: 6, dmg: stats.damage, color: '#ff4d6d', life: 1.7,
+          }));
+          // Salva espejada por detrás de la nave
+          game.bullets.push(new PlayerBullet('retro', this.x - 34, yy, -vx, vy, {
+            r: 6, dmg: stats.damage, color: '#ff4d6d', life: 1.7,
+          }));
+        }
+        this.fireCd = stats.cd;
+        game.audio.play('shoot_retro');
+        game.addParticle({ x: mx, y: my, vx: rand(80, 190), vy: rand(-40, 40), life: 0.12, size: 4, color: '#ffd0d8', kind: 'dot', glow: true, drag: 3 });
+        game.addParticle({ x: this.x - 30, y: my, vx: -rand(80, 190), vy: rand(-40, 40), life: 0.12, size: 4, color: '#ffd0d8', kind: 'dot', glow: true, drag: 3 });
+        break;
+      }
       default:
         break;
     }
