@@ -2,6 +2,108 @@
 export const CHANGELOG_ENTRIES = [
   {
     "date": "2026-12-31",
+    "title": "Nuevas armas y complementos lanzables: Cañón de Riel, Metralla, Cohetes Tácticos y Dron Auxiliar",
+    "version": "1.4.0",
+    "rows": [
+      [
+        "Cambio",
+        "Detalle"
+      ],
+      [
+        "`www/js/config.js`",
+        "Se añaden las armas `riel` y `metralla` a `WEAPON_ORDER`, `WEAPONS` y `weaponStats` (tres niveles cada una); se definen `ROCKET` y `DRONE` con daño, área, velocidad, duración y recargas de Arcade y Práctica"
+      ],
+      [
+        "`www/js/player.js`",
+        "Disparo de `Cañón de Riel` (dardo perforante) y `Metralla` (abanico de perdigones); `fireRockets()` lanza una salva de cohetes guiados con explosión en área y `deployDrone()` despliega un dron que acompaña y dispara solo; cooldowns, dibujo del dron, reseteo al caer y al reaparecer"
+      ],
+      [
+        "`www/js/projectiles.js`",
+        "Nuevos proyectiles `slug`, `pellet`, `rocket` y `drone` con estelas, dibujo propio y explosión de cohete al agotarse"
+      ],
+      [
+        "`www/js/game.js`",
+        "`bulletHit()` trata los cohetes con `explodeRocket()`, que aplica daño en área con anillo, explosión y sacudida"
+      ],
+      [
+        "`www/js/input.js`",
+        "Acciones `rocket` (`Q`, `U`) y `drone` (`R`) con botones táctiles propios y limpieza de estado"
+      ],
+      [
+        "`www/js/gfx.js`",
+        "Glifos de las armas `riel` y `metralla` para HUD, selector y arsenal"
+      ],
+      [
+        "`www/js/audio.js`",
+        "Efectos `shoot_riel`, `shoot_metralla`, `shoot_rocket`, `drone` y `droneShot` con sus límites de repetición"
+      ],
+      [
+        "`www/js/ui.js`",
+        "Nombres, etiquetas y formatos de nivel de las nuevas armas; indicadores de recarga de cohetes y dron en el HUD, botones táctiles y aviso del dron activo entre las mejoras"
+      ],
+      [
+        "`www/index.html`, `www/css/style.css`",
+        "Medidores COHETES y DRON, botones táctiles nuevos, filas de controles y consejos del manual, textos de Práctica a siete armas y teclas 1–7, rejillas de siete/ cuatro columnas y ajustes del muelle de Práctica"
+      ],
+      [
+        "`README.md`",
+        "Tabla de armas con Riel y Metralla, sección de complementos, controles de teclado y táctil actualizados"
+      ],
+      [
+        "`CHANGELOG.md`",
+        "Nueva entrada para esta versión"
+      ],
+      [
+        "`package.json`, `package-lock.json`, `android/app/build.gradle`, `www/index.html`, `www/sw.js`, `www/version.json`, `www/js/version.js`, `www/js/changelog-data.js`",
+        "Versión 1.3.0 → 1.4.0 (`versionName` `1.4.0`, `versionCode` 10, caché del service worker y pie del menú actualizados)"
+      ]
+    ],
+    "items": [],
+    "paragraphs": [],
+    "groups": [
+      {
+        "title": "Añadido",
+        "items": [
+          "**Cañón de Riel** (tecla `6`): dardo hipersónico perforante de alto daño y cadencia lenta, con 3–5 objetivos atravesados según el nivel.",
+          "**Metralla** (tecla `7`): abanico de 5–9 perdigones de corto alcance, ideal a bocajarro.",
+          "**Cohetes Tácticos** (tecla `Q`/`U` o botón `COHETE`): salva de dos cohetes guiados con explosión en área que se lanza a voluntad cuando la recarga está lista.",
+          "**Dron Auxiliar** (tecla `R` o botón `DRON`): dron que escolta a la nave y dispara solo al objetivo más cercano durante 10 segundos.",
+          "Medidores de recarga de cohetes y dron en el HUD, con indicadores en los botones táctiles."
+        ],
+        "paragraphs": [],
+        "rows": []
+      },
+      {
+        "title": "Cambiado",
+        "items": [
+          "El arsenal pasa de cinco a siete armas; en Práctica se seleccionan con `1`–`7` y la barra inferior, y el selector de arma inicial y el arsenal del manual se adaptan a las nuevas rejillas.",
+          "Los complementos cohetes y dron están disponibles en ambos modos con recargas más cortas en Práctica, por lo que no dependen de recogibles."
+        ],
+        "paragraphs": [],
+        "rows": []
+      },
+      {
+        "title": "Por qué hacía falta",
+        "items": [
+          "El juego solo tenía cinco armas principales y un único complemento pasivo; faltaban armas con roles claros (perforante pesado y corto alcance) y habilidades complementarias que el jugador pudiera lanzar cuando quisiera sin cambiar de arma."
+        ],
+        "paragraphs": [],
+        "rows": []
+      },
+      {
+        "title": "Qué se hizo",
+        "items": [
+          "Se añadieron las dos armas siguiendo la estructura existente (configuración, disparo, proyectiles, glifos, sonidos, HUD y manual) y se integraron en `WEAPON_ORDER` para que teclado, Práctica y arsenal las recojan automáticamente.",
+          "Se implementaron los complementos como acciones independientes del disparo principal: los cohetes generan una salva con recarga y el dron se actualiza, dibuja y dispara mientras está desplegado; ambos se muestran en el HUD y en los controles táctiles.",
+          "Se actualizaron textos, estilos y documentación, y se verificó con `npm run check`."
+        ],
+        "paragraphs": [],
+        "rows": []
+      }
+    ]
+  },
+  {
+    "date": "2026-12-31",
     "title": "Retrodisparo como complemento de todas las armas",
     "version": "1.3.0",
     "rows": [

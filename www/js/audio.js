@@ -10,6 +10,7 @@ const CHORDS = [
 
 const THROTTLE = {
   shoot_nova: 0.05, shoot_prisma: 0.05, shoot_tesla: 0.08, shoot_missile: 0.06, shoot_fusion: 0.05,
+  shoot_riel: 0.05, shoot_metralla: 0.06, shoot_rocket: 0.2, drone: 0.2, droneShot: 0.08,
   hit: 0.04, explode: 0.045, explodeBig: 0.08, pickup: 0.03, shieldUp: 0.08, shieldHit: 0.1,
   emp: 0.2, dash: 0.15, bossAlarm: 0.5, sectorClear: 0.5, laserCharge: 0.3, deny: 0.15,
 };
@@ -368,6 +369,27 @@ export class AudioEngine {
       case 'shoot_fusion':
         this.tone(t, 150, 48, 0.3, 'sawtooth', 0.1);
         this.noise(t, 0.22, 0.07, 700, 120, 1, 'lowpass');
+        break;
+      case 'shoot_riel':
+        this.tone(t, 2400, 180, 0.16, 'sawtooth', 0.05);
+        this.tone(t, 1200, 90, 0.2, 'square', 0.03);
+        this.noise(t, 0.12, 0.05, 3000, 700, 2, 'bandpass');
+        break;
+      case 'shoot_metralla':
+        this.noise(t, 0.14, 0.11, 1600, 420, 1.2, 'bandpass');
+        this.tone(t, 180, 70, 0.16, 'square', 0.055);
+        break;
+      case 'shoot_rocket':
+        this.noise(t, 0.32, 0.12, 500, 2600, 1.4, 'bandpass', 0.01);
+        this.tone(t, 140, 520, 0.24, 'sawtooth', 0.06);
+        this.tone(t + 0.04, 90, 40, 0.3, 'sine', 0.12);
+        break;
+      case 'drone':
+        this.tone(t, 520, 780, 0.09, 'triangle', 0.09);
+        this.tone(t + 0.09, 780, 1040, 0.12, 'triangle', 0.08);
+        break;
+      case 'droneShot':
+        this.tone(t, 1250, 720, 0.05, 'triangle', 0.035);
         break;
       case 'hit':
         this.noise(t, 0.035, 0.05, 2200, 1400, 2, 'bandpass');

@@ -112,6 +112,47 @@ export function drawWeaponGlyph(ctx, id, s, color = '#ffffff') {
       ctx.stroke();
       break;
     }
+    case 'riel': {
+      ctx.lineWidth = s * 0.17;
+      for (const y of [-0.32, 0.32]) {
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.85, y * s);
+        ctx.lineTo(s * 0.3, y * s);
+        ctx.stroke();
+      }
+      ctx.lineWidth = s * 0.2;
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.95, 0);
+      ctx.lineTo(s * 0.6, 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(s * 0.35, -s * 0.42);
+      ctx.lineTo(s * 0.95, 0);
+      ctx.lineTo(s * 0.35, s * 0.42);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-s * 0.6, 0, s * 0.16, 0, TAU);
+      ctx.fill();
+      break;
+    }
+    case 'metralla': {
+      ctx.lineWidth = s * 0.16;
+      for (const a of [-0.46, -0.16, 0.16, 0.46]) {
+        const cx = Math.cos(a);
+        const sy = Math.sin(a);
+        ctx.beginPath();
+        ctx.moveTo(s * 0.15 * cx, s * 0.15 * sy);
+        ctx.lineTo(s * 0.95 * cx, s * 0.95 * sy);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(s * 0.95 * cx, s * 0.95 * sy, s * 0.1, 0, TAU);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(-s * 0.3, 0, s * 0.3, 0, TAU);
+      ctx.fill();
+      break;
+    }
     case 'retro': {
       ctx.lineWidth = s * 0.22;
       for (const dir of [-1, 1]) {

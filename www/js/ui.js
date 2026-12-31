@@ -82,14 +82,16 @@ function currentVersionEntry() {
 const fmtNum = (v) => String(v).replace('.', ',');
 const fmtMult = (m) => fmtNum(Math.round(m * 100) / 100);
 
-const SHORT_NAMES = { nova: 'Nova', prisma: 'Prisma', enjambre: 'Misiles', tesla: 'Tesla', fusion: 'Fusión' };
-const PICK_NAMES = { nova: 'Pulso Nova', prisma: 'Láser Prisma', enjambre: 'Misiles', tesla: 'Arco Tesla', fusion: 'Fusión' };
+const SHORT_NAMES = { nova: 'Nova', prisma: 'Prisma', enjambre: 'Misiles', tesla: 'Tesla', fusion: 'Fusión', riel: 'Riel', metralla: 'Metralla' };
+const PICK_NAMES = { nova: 'Pulso Nova', prisma: 'Láser Prisma', enjambre: 'Misiles', tesla: 'Arco Tesla', fusion: 'Fusión', riel: 'Cañón de Riel', metralla: 'Metralla' };
 const WEAPON_TAGS = {
   nova: 'Abanico de plasma',
   prisma: 'Haz perforante',
   enjambre: 'Misiles guiados',
   tesla: 'Rayo en cadena',
   fusion: 'Orbe explosivo',
+  riel: 'Dardo hipersónico',
+  metralla: 'Perdigones de corto alcance',
 };
 
 const LEVEL_FMT = {
@@ -98,6 +100,8 @@ const LEVEL_FMT = {
   enjambre: (s) => `${s.count} misiles · daño ${fmtNum(s.damage)} (+${fmtNum(s.splash)} área) · cd ${fmtNum(s.cd)} s`,
   tesla: (s) => `Daño ${fmtNum(s.damage)} · cadena ${s.chain} · alcance ${s.range} px`,
   fusion: (s) => `Daño ${fmtNum(s.damage)} (+${fmtNum(s.splash)} área) · radio ${s.splashRadius} px · cd ${fmtNum(s.cd)} s`,
+  riel: (s) => `Perfora ${s.pierce} · daño ${fmtNum(s.damage)} · cd ${fmtNum(s.cd)} s`,
+  metralla: (s) => `${s.count} perdigones · daño ${fmtNum(s.damage)} · cd ${fmtNum(s.cd)} s`,
 };
 
 const ASTEROID_DESC = {
@@ -152,7 +156,7 @@ export class UI {
     this._resetTimer = 0;
     this._bannerTimer = 0;
     this._resToken = 0;
-    this._hudArt = { weapon: null, shield: null, emp: null, lives: null, dock: null, buffs: null, boss: null, combo: null, dash: -1, bossW: -1 };
+    this._hudArt = { weapon: null, shield: null, emp: null, lives: null, dock: null, buffs: null, boss: null, combo: null, dash: -1, rocket: -1, drone: -1, bossW: -1 };
 
     this.bind();
     this.initHudArt();
@@ -257,8 +261,10 @@ export class UI {
 
     // Botones táctiles
     this.bindHold('t-fire', 'fire');
-    this.bindHold('t-dash', 'dash');
+    this.bindHold('t-rocket', 'rocket');
+    this.bindHold('t-drone', 'drone');
     this.bindHold('t-special', 'special');
+    this.bindHold('t-dash', 'dash');
 
     window.addEventListener('keydown', (e) => this.onKeyDown(e));
     document.addEventListener('visibilitychange', () => {
@@ -330,7 +336,7 @@ export class UI {
 
   resetHudCache() {
     this.last = {};
-    this._hudArt = { weapon: null, shield: null, emp: null, lives: null, dock: null, buffs: null, boss: null, combo: null, dash: -1, bossW: -1 };
+    this._hudArt = { weapon: null, shield: null, emp: null, lives: null, dock: null, buffs: null, boss: null, combo: null, dash: -1, rocket: -1, drone: -1, bossW: -1 };
   }
 
   showMenu() {
@@ -1108,6 +1114,52 @@ export class UI {
       this.$('hud-dash').parentElement.parentElement.classList.toggle('ready', dashReady);
     }
 
+    // Cohetes tácticos
+    const rocketFrac = clamp(1 - p.rocketCd / p.rocketMaxCd, 0, 1);
+    if (Math.abs(rocketFrac - art.rocket) > 0.015 || (rocketFrac === 1 && art.rocket !== 1)) {
+      art.rocket = rocketFrac;
+      this.$('hud-rocket').style.width = `${Math.round(rocketFrac * 100)}%`;
+    }
+    const rocketReady = p.rocketCd <= 0;
+    if (this.last._rocketReady !== rocketReady) {
+      this.last._rocketReady = rocketReady;
+      this.$('hud-rocket').parentElement.parentElement.classList.toggle('ready', rocketReady);
+    }
+    const rocketBadge = rocketReady ? '✓' : p.rocketCd.toFixed(1);
+    if (art.rocketBadge !== rocketBadge) {
+      art.rocketBadge = rocketBadge;
+      const b = this.$('t-rocket-count');
+      if (b) {
+        b.textContent = rocketBadge;
+        b.classList.toggle('empty', !rocketReady);
+      }
+    }
+
+    // Dron auxiliar
+    const droneActive = p.droneT > 0;
+    const droneFrac = droneActive ? 1 : clamp(1 - p.droneCd / p.droneMaxCd, 0, 1);
+    if (Math.abs(droneFrac - art.drone) > 0.015 || (droneFrac === 1 && art.drone !== 1)) {
+      art.drone = droneFrac;
+      this.$('hud-drone').style.width = `${Math.round(droneFrac * 100)}%`;
+    }
+    const droneReady = p.droneCd <= 0;
+    if (this.last._droneReady !== droneReady || this.last._droneActive !== droneActive) {
+      this.last._droneReady = droneReady;
+      this.last._droneActive = droneActive;
+      const meter = this.$('hud-drone').parentElement.parentElement;
+      meter.classList.toggle('ready', droneReady);
+      meter.classList.toggle('active', droneActive);
+    }
+    const droneBadge = droneActive ? `${Math.ceil(p.droneT)}` : droneReady ? '✓' : `${Math.ceil(p.droneCd)}`;
+    if (art.droneBadge !== droneBadge) {
+      art.droneBadge = droneBadge;
+      const b = this.$('t-drone-count');
+      if (b) {
+        b.textContent = droneBadge;
+        b.classList.toggle('empty', !droneActive && !droneReady);
+      }
+    }
+
     // Combo
     const comboOn = game.combo >= 2;
     if (this.last._comboOn !== comboOn) {
@@ -1131,6 +1183,7 @@ export class UI {
     // Mejoras activas
     let buffs = '';
     if (p.retro) buffs += '<span class="buff" style="--bc:#ff4d6d">Retrodisparo</span>';
+    if (p.droneT > 0) buffs += `<span class="buff" style="--bc:#7dffb0">Dron ${p.droneT.toFixed(1)} s</span>`;
     if (p.overdrive > 0) buffs += `<span class="buff" style="--bc:#ffb347">Sobrecarga ${p.overdrive.toFixed(1)} s</span>`;
     if (p.timewarp > 0) buffs += `<span class="buff" style="--bc:#7dffb0">Tiempo balístico ${p.timewarp.toFixed(1)} s</span>`;
     if (p.slow > 0) buffs += `<span class="buff" style="--bc:#8fe6ff">Congelado ${p.slow.toFixed(1)} s</span>`;

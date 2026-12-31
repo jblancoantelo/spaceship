@@ -706,6 +706,11 @@ export class Game {
         this.explodeMissile(b, t);
         b.dead = true;
         break;
+      case 'rocket':
+        t.takeDamage(b.dmg, this, b.x, b.y);
+        this.explodeRocket(b, t);
+        b.dead = true;
+        break;
       default:
         t.takeDamage(b.dmg, this, b.x, b.y);
         this.sparks(b.x, b.y, b.color || '#bff6ff', 3);
@@ -744,6 +749,24 @@ export class Game {
     if (direct) b.hitSet.add(direct);
     this.ring(b.x, b.y, 6, R, '#ffb347', 0.32, 3);
     this.addExplosion(b.x, b.y, R * 0.5, '#ffb347', 0.7);
+    this.audio.play('explode');
+    const list = this.getTargets();
+    for (const t of list) {
+      if (t.dead || b.hitSet.has(t)) continue;
+      if (Math.hypot(t.x - b.x, t.y - b.y) <= R + t.radius * 0.9) {
+        b.hitSet.add(t);
+        t.takeDamage(b.splash, this, t.x, t.y);
+      }
+    }
+  }
+
+  explodeRocket(b, direct) {
+    const R = b.splashRadius || 90;
+    if (direct) b.hitSet.add(direct);
+    this.ring(b.x, b.y, 8, R + 10, '#ff7a59', 0.36, 4);
+    this.ring(b.x, b.y, 4, R * 0.55, '#ffe0c8', 0.26, 2);
+    this.addExplosion(b.x, b.y, R * 0.5, '#ff7a59', 0.85);
+    this.shake(5, 0.18);
     this.audio.play('explode');
     const list = this.getTargets();
     for (const t of list) {

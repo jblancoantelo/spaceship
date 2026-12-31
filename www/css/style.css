@@ -490,7 +490,7 @@ kbd {
 }
 
 .status-panel {
-  width: 25.6cqw;
+  width: 27.2cqw;
   padding: 0.68cqw 0.9cqw 0.72cqw;
   display: flex;
   flex-direction: column;
@@ -527,7 +527,7 @@ kbd {
 .status-row {
   display: flex;
   align-items: flex-end;
-  gap: 0.8cqw;
+  gap: 0.55cqw;
   padding-top: 0.48cqw;
   border-top: 1px solid rgba(120, 200, 255, 0.14);
 }
@@ -568,15 +568,17 @@ kbd {
   color: #d9c8ff;
   text-shadow: 0 0 0.6cqw rgba(155, 107, 255, 0.7);
 }
-.meter-dash { margin-left: auto; flex: 1; max-width: 5.4cqw; }
-.meter-dash .bar {
+.meter-dash { margin-left: auto; flex: 1; max-width: 3.6cqw; }
+.meter-rocket { flex: 1; max-width: 3.8cqw; }
+.meter-drone { flex: 1; max-width: 3.4cqw; }
+.meter-dash .bar, .meter-rocket .bar, .meter-drone .bar {
   height: 0.5cqw;
   background: rgba(90, 130, 170, 0.22);
   transform: skewX(-18deg);
   overflow: hidden;
   border-radius: 1px;
 }
-.meter-dash .bar i {
+.meter-dash .bar i, .meter-rocket .bar i, .meter-drone .bar i {
   display: block;
   height: 100%;
   width: 0%;
@@ -584,6 +586,11 @@ kbd {
   box-shadow: 0 0 0.4cqw rgba(255, 63, 216, 0.5);
 }
 .meter-dash.ready .bar i { background: linear-gradient(90deg, #3ee8ff, #7dffb0); box-shadow: 0 0 0.45cqw rgba(62, 232, 255, 0.65); }
+.meter-rocket .bar i { background: linear-gradient(90deg, #ffb347, #ff7a59); box-shadow: 0 0 0.4cqw rgba(255, 122, 89, 0.5); }
+.meter-rocket.ready .bar i { background: linear-gradient(90deg, #ffd75e, #ff7a59); box-shadow: 0 0 0.5cqw rgba(255, 122, 89, 0.8); }
+.meter-drone .bar i { background: linear-gradient(90deg, #3ee8ff, #7dffb0); box-shadow: 0 0 0.4cqw rgba(125, 255, 176, 0.5); }
+.meter-drone.ready .bar i { background: linear-gradient(90deg, #7dffb0, #3ee8ff); box-shadow: 0 0 0.5cqw rgba(125, 255, 176, 0.8); }
+.meter-drone.active .bar i { background: linear-gradient(90deg, #7dffb0, #ffffff); }
 
 /* Muelle de armas (Práctica) */
 .practice-dock {
@@ -600,8 +607,8 @@ kbd {
 .dock-btn {
   --wcol: #3ee8ff;
   position: relative;
-  width: 6.7cqw;
-  height: 5.5cqw;
+  width: 5.6cqw;
+  height: 5.2cqw;
   padding: 0.35cqw 0.2cqw 0.3cqw;
   display: flex;
   flex-direction: column;
@@ -616,7 +623,7 @@ kbd {
   cursor: pointer;
   transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
-.dock-btn canvas { width: 2.35cqw; height: 2.35cqw; pointer-events: none; }
+.dock-btn canvas { width: 2.1cqw; height: 2.1cqw; pointer-events: none; }
 .dk-key {
   position: absolute;
   top: 0.22cqw;
@@ -629,7 +636,7 @@ kbd {
 .dk-name {
   font-family: 'Rajdhani', sans-serif;
   font-weight: 700;
-  font-size: 0.8cqw;
+  font-size: 0.72cqw;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -649,10 +656,11 @@ kbd {
   right: 1.2cqw;
   bottom: 1.2cqw;
   align-items: flex-end;
-  gap: 0.75cqw;
+  gap: 0.6cqw;
   pointer-events: auto;
 }
 #stage.touch-on.state-playing .touch-controls { display: flex; }
+#stage.mode-practice.touch-on.state-playing .touch-controls { bottom: 6.3cqw; }
 .tbtn {
   position: relative;
   display: grid;
@@ -677,10 +685,18 @@ kbd {
   filter: brightness(1.3);
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 1.8cqw rgba(62, 232, 255, 0.6);
 }
-.tbtn-small { width: 7.4cqw; height: 7.4cqw; font-size: 0.8cqw; }
+.tbtn-small { width: 6.8cqw; height: 6.8cqw; font-size: 0.7cqw; }
 .tbtn-accent {
   background: radial-gradient(circle at 35% 30%, rgba(190, 140, 255, 0.42), rgba(14, 10, 44, 0.86) 70%);
   box-shadow: inset 0 0 0 1.5px rgba(200, 160, 255, 0.6), 0 0 1.4cqw rgba(155, 107, 255, 0.28), inset 0 0 0.8cqw rgba(155, 107, 255, 0.2);
+}
+.tbtn-rocket {
+  background: radial-gradient(circle at 35% 30%, rgba(255, 140, 90, 0.44), rgba(40, 12, 10, 0.86) 70%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 150, 110, 0.62), 0 0 1.4cqw rgba(255, 122, 89, 0.28), inset 0 0 0.8cqw rgba(255, 122, 89, 0.2);
+}
+.tbtn-drone {
+  background: radial-gradient(circle at 35% 30%, rgba(90, 255, 170, 0.4), rgba(6, 30, 24, 0.86) 70%);
+  box-shadow: inset 0 0 0 1.5px rgba(125, 255, 176, 0.62), 0 0 1.4cqw rgba(125, 255, 176, 0.26), inset 0 0 0.8cqw rgba(125, 255, 176, 0.18);
 }
 .tbtn-fire {
   width: 10.4cqw;
@@ -1261,7 +1277,7 @@ kbd {
 .spip.boss { background: rgba(255, 215, 94, 0.28); }
 .spip.boss.on { background: var(--gold); box-shadow: 0 0 0.35cqw rgba(255, 215, 94, 0.65); }
 
-.setup-weapons { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6cqw; }
+.setup-weapons { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5cqw; }
 .weapon-choice {
   --wcol: #3ee8ff;
   display: flex;
@@ -1409,6 +1425,8 @@ kbd {
 .touch-ico.joy { border-radius: 0.5cqw; }
 .touch-ico.fire { background: radial-gradient(circle at 35% 30%, rgba(255, 110, 210, 0.45), rgba(30, 8, 40, 0.9) 70%); box-shadow: inset 0 0 0 1px rgba(255, 120, 220, 0.6); }
 .touch-ico.emp { background: radial-gradient(circle at 35% 30%, rgba(190, 140, 255, 0.5), rgba(14, 10, 44, 0.9) 70%); box-shadow: inset 0 0 0 1px rgba(200, 160, 255, 0.6); }
+.touch-ico.rocket { background: radial-gradient(circle at 35% 30%, rgba(255, 140, 90, 0.5), rgba(40, 12, 10, 0.9) 70%); box-shadow: inset 0 0 0 1px rgba(255, 150, 110, 0.62); }
+.touch-ico.drone { background: radial-gradient(circle at 35% 30%, rgba(90, 255, 170, 0.48), rgba(6, 30, 24, 0.9) 70%); box-shadow: inset 0 0 0 1px rgba(125, 255, 176, 0.62); }
 .tips { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65cqw 1.1cqw; margin-top: 0.9cqw; }
 .tip {
   padding: 0.58cqw 0.85cqw 0.62cqw;
@@ -1428,7 +1446,7 @@ kbd {
   margin-right: 0.25cqw;
 }
 
-.arsenal-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75cqw; padding-bottom: 0.3cqw; }
+.arsenal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75cqw; padding-bottom: 0.3cqw; }
 .ars-card {
   --wcol: #3ee8ff;
   position: relative;

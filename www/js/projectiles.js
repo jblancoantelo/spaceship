@@ -102,11 +102,40 @@ export class PlayerBullet {
           color: '#b388ff', kind: 'dot', glow: true, drag: 2,
         });
       }
+    } else if (this.kind === 'rocket') {
+      this.trailT -= dt;
+      if (this.trailT <= 0) {
+        this.trailT = 0.024;
+        const bx = this.x - Math.cos(this.angle) * 14;
+        const by = this.y - Math.sin(this.angle) * 14;
+        game.addParticle({
+          x: bx + rand(-3, 3), y: by + rand(-3, 3), vx: rand(-30, 30) - Math.cos(this.angle) * 40, vy: rand(-30, 30) - Math.sin(this.angle) * 40,
+          life: rand(0.2, 0.38), size: rand(3, 5.5), color: Math.random() < 0.5 ? '#ffb347' : '#ff5f4a',
+          kind: 'dot', glow: true, drag: 2,
+        });
+        if (Math.random() < 0.4) {
+          game.addParticle({
+            x: bx + rand(-3, 3), y: by + rand(-3, 3), vx: rand(-18, 18), vy: rand(-18, 18),
+            life: rand(0.3, 0.55), size: rand(3, 5), color: '#8a8f9c', kind: 'smoke', drag: 1.6,
+          });
+        }
+      }
+    } else if (this.kind === 'slug') {
+      this.trailT -= dt;
+      if (this.trailT <= 0) {
+        this.trailT = 0.02;
+        game.addParticle({
+          x: this.x - Math.cos(this.angle) * rand(12, 42), y: this.y + rand(-2, 2),
+          vx: -Math.cos(this.angle) * rand(60, 140), vy: rand(-20, 20), life: rand(0.1, 0.2), size: rand(2, 3.4),
+          color: '#ffe68a', kind: 'dot', glow: true, drag: 2.4,
+        });
+      }
     }
 
     if (this.life <= 0) {
       if (this.kind === 'fusion') game.explodeFusion(this, null);
       else if (this.kind === 'missile') game.explodeMissile(this, null);
+      else if (this.kind === 'rocket') game.explodeRocket(this, null);
       this.dead = true;
       return;
     }
@@ -152,6 +181,112 @@ export class PlayerBullet {
         ctx.beginPath();
         ctx.ellipse(8, 0, 15, 2, 0, 0, TAU);
         ctx.fill();
+        break;
+      }
+      case 'slug': {
+        drawGlow(ctx, 4, 0, 34, '#ffd75e', 0.95);
+        const g = ctx.createLinearGradient(-42, 0, 34, 0);
+        g.addColorStop(0, 'rgba(255,215,94,0)');
+        g.addColorStop(0.5, 'rgba(255,215,94,0.85)');
+        g.addColorStop(1, '#ffffff');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(34, 0);
+        ctx.lineTo(10, -6);
+        ctx.lineTo(-44, -2.4);
+        ctx.lineTo(-44, 2.4);
+        ctx.lineTo(10, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fffbe6';
+        ctx.beginPath();
+        ctx.ellipse(12, 0, 15, 2.6, 0, 0, TAU);
+        ctx.fill();
+        break;
+      }
+      case 'pellet': {
+        drawGlow(ctx, 0, 0, 13, '#ff6f61', 0.85);
+        ctx.fillStyle = '#ffe3d6';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 7, 2.8, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = '#ff6f61';
+        ctx.globalAlpha = 0.8;
+        ctx.beginPath();
+        ctx.ellipse(1.5, 0, 4.4, 3.2, 0, 0, TAU);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        break;
+      }
+      case 'drone': {
+        drawGlow(ctx, 0, 0, 14, '#7dffb0', 0.85);
+        ctx.fillStyle = '#eafff3';
+        ctx.beginPath();
+        ctx.moveTo(10, 0);
+        ctx.lineTo(-6, -3.2);
+        ctx.lineTo(-3, 0);
+        ctx.lineTo(-6, 3.2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#7dffb0';
+        ctx.beginPath();
+        ctx.arc(1, 0, 2.4, 0, TAU);
+        ctx.fill();
+        break;
+      }
+      case 'rocket': {
+        drawGlow(ctx, -8, 0, 24, '#ff7a59', 0.9);
+        // Llama del motor
+        const fl = 16 + Math.random() * 8;
+        ctx.fillStyle = '#ffd75e';
+        ctx.beginPath();
+        ctx.moveTo(-10, -3.4);
+        ctx.lineTo(-10 - fl, 0);
+        ctx.lineTo(-10, 3.4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ff7a59';
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(-10, -1.8);
+        ctx.lineTo(-4 - fl * 0.6, 0);
+        ctx.lineTo(-10, 1.8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        // Aletas
+        ctx.fillStyle = '#ff5f4a';
+        ctx.beginPath();
+        ctx.moveTo(-6, -4);
+        ctx.lineTo(-13, -8);
+        ctx.lineTo(-10, -2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-6, 4);
+        ctx.lineTo(-13, 8);
+        ctx.lineTo(-10, 2);
+        ctx.closePath();
+        ctx.fill();
+        // Cuerpo y ojiva
+        ctx.fillStyle = '#fff1e6';
+        ctx.beginPath();
+        ctx.moveTo(16, 0);
+        ctx.lineTo(4, -5);
+        ctx.lineTo(-10, -4);
+        ctx.lineTo(-10, 4);
+        ctx.lineTo(4, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ff7a59';
+        ctx.beginPath();
+        ctx.moveTo(16, 0);
+        ctx.lineTo(5, -5);
+        ctx.lineTo(5, 5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffd75e';
+        ctx.fillRect(-2, -3.4, 4, 6.8);
         break;
       }
       case 'missile': {

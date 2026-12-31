@@ -1,7 +1,7 @@
 // ============================================================
 //  Nave del jugador: HALCÓN-7 (movimiento, armas, escudo, EMP)
 // ============================================================
-import { W, H, MAX_SHIELD, START_SHIELD, MAX_EMP, WEAPONS, weaponStats, BUFF_DURATION } from './config.js';
+import { W, H, MAX_SHIELD, START_SHIELD, MAX_EMP, WEAPONS, weaponStats, BUFF_DURATION, ROCKET, DRONE } from './config.js';
 import { TAU, clamp, lerp, rand, chance, withAlpha } from './utils.js';
 import { drawGlow } from './gfx.js';
 import { PlayerBullet } from './projectiles.js';
@@ -35,6 +35,16 @@ export class Player {
     this.emp = mode === 'arcade' ? 1 : Infinity;
     this.empCd = 0;
 
+    // Complementos lanzables a voluntad: cohetes y dron auxiliar
+    this.rocketCd = 0;
+    this.rocketMaxCd = mode === 'practice' ? ROCKET.cooldownPractice : ROCKET.cooldownArcade;
+    this.droneCd = 0;
+    this.droneMaxCd = mode === 'practice' ? DRONE.cooldownPractice : DRONE.cooldownArcade;
+    this.droneT = 0;
+    this.droneX = this.x - 44;
+    this.droneY = this.y - 38;
+    this.droneFireCd = 0;
+
     this.fireCd = 0;
     this.dashCd = 0;
     this.dashMaxCd = mode === 'arcade' ? 2.2 : 1.1;
@@ -62,6 +72,8 @@ export class Player {
     this.hitFlash = Math.max(0, this.hitFlash - dt);
     this.shieldFlash = Math.max(0, this.shieldFlash - dt);
     this.empCd = Math.max(0, this.empCd - dt);
+    this.rocketCd = Math.max(0, this.rocketCd - dt);
+    this.droneCd = Math.max(0, this.droneCd - dt);
 
     if (!this.alive) {
       this.respawnT -= dt;
@@ -86,6 +98,13 @@ export class Player {
     // Pulso EMP
     if (input.consumeJust('special')) {
       this.useEmp(game);
+    }
+    // Complementos lanzables a voluntad
+    if (input.consumeJust('rocket')) {
+      this.fireRockets(game);
+    }
+    if (input.consumeJust('drone')) {
+      this.deployDrone(game);
     }
 
     if (this.dashTime > 0) {
@@ -127,6 +146,38 @@ export class Player {
         color: this.overdrive > 0 ? (chance(0.5) ? '#ffb347' : '#ffe68a') : chance(0.5) ? '#3ee8ff' : '#9b6bff',
         kind: 'dot', glow: true, drag: 1.6,
       });
+    }
+
+    // Dron auxiliar: acompaña a la nave y dispara solo al objetivo más cercano
+    if (this.droneT > 0) {
+      this.droneT -= dt;
+      const kd = 1 - Math.exp(-dt * 9);
+      this.droneX = lerp(this.droneX, this.x - 44, kd);
+      this.droneY = lerp(this.droneY, this.y - 38 + Math.sin(this.t * 3.2) * 9, kd);
+      if (this.droneT <= 0) {
+        game.ring(this.droneX, this.droneY, 8, 52, DRONE.color, 0.3, 2);
+      } else {
+        this.droneFireCd -= dt;
+        if (this.droneFireCd <= 0) {
+          const tgt = game.findNearestTarget(this.droneX, this.droneY, DRONE.range);
+          if (tgt) {
+            const a = Math.atan2(tgt.y - this.droneY, tgt.x - this.droneX);
+            const vx = Math.cos(a) * DRONE.speed;
+            const vy = Math.sin(a) * DRONE.speed;
+            game.bullets.push(new PlayerBullet('drone', this.droneX, this.droneY, vx, vy, {
+              r: 5, dmg: DRONE.damage, color: DRONE.color, life: 0.85,
+            }));
+            game.addParticle({
+              x: this.droneX, y: this.droneY, vx: vx * 0.08, vy: vy * 0.08,
+              life: 0.12, size: 4, color: '#d6ffe8', kind: 'dot', glow: true, drag: 3,
+            });
+            game.audio.play('droneShot');
+            this.droneFireCd = DRONE.fireCd * (this.overdrive > 0 ? 0.7 : 1) * (this.slow > 0 ? 1.5 : 1);
+          } else {
+            this.droneFireCd = 0.1;
+          }
+        }
+      }
     }
 
     // Disparo
@@ -171,6 +222,50 @@ export class Player {
     return true;
   }
 
+  // Salva de cohetes de área hacia delante, disponible cuando la recarga está lista
+  fireRockets(game) {
+    if (!this.alive) return false;
+    if (this.rocketCd > 0) {
+      game.audio.play('deny');
+      return false;
+    }
+    this.rocketCd = this.rocketMaxCd;
+    const n = ROCKET.count;
+    for (let i = 0; i < n; i++) {
+      const off = n === 1 ? 0 : (i / (n - 1) - 0.5) * 0.26;
+      const yy = this.y + (i - (n - 1) / 2) * 16;
+      game.bullets.push(new PlayerBullet('rocket', this.x + 30, yy, Math.cos(off) * ROCKET.speed, Math.sin(off) * ROCKET.speed, {
+        r: 9, dmg: ROCKET.damage, splash: ROCKET.splash, splashRadius: ROCKET.splashRadius,
+        color: ROCKET.color, life: 1.8, homing: true, speed: ROCKET.speed, maxSpeed: ROCKET.maxSpeed, accel: 900, turn: 1.5,
+      }));
+    }
+    game.addParticle({
+      x: this.x + 34, y: this.y, vx: rand(120, 240), vy: rand(-50, 50),
+      life: 0.16, size: 8, color: '#ffb08a', kind: 'dot', glow: true, drag: 3,
+    });
+    game.shake(4, 0.14);
+    game.audio.play('shoot_rocket');
+    return true;
+  }
+
+  // Despliega el dron auxiliar, que escolta y dispara durante unos segundos
+  deployDrone(game) {
+    if (!this.alive) return false;
+    if (this.droneCd > 0) {
+      game.audio.play('deny');
+      return false;
+    }
+    this.droneCd = this.droneMaxCd;
+    this.droneT = DRONE.duration;
+    this.droneX = this.x - 44;
+    this.droneY = this.y - 38;
+    this.droneFireCd = 0.2;
+    game.ring(this.x, this.y, 10, 76, DRONE.color, 0.32, 3);
+    game.floatingText(this.x, this.y - 48, '¡DRON DESPLEGADO!', DRONE.color, 16);
+    game.audio.play('drone');
+    return true;
+  }
+
   // Devuelve true si el golpe ha sido absorbido
   takeHit(amount, sx, sy, game) {
     if (!this.alive || this.invuln > 0 || this.dashTime > 0) return false;
@@ -204,6 +299,10 @@ export class Player {
     this.dashTime = 0;
     this.dashCd = 0;
     this.fireCd = 0;
+    if (this.droneT > 0) {
+      game.addExplosion(this.droneX, this.droneY, 12, DRONE.color, 0.5);
+      this.droneT = 0;
+    }
     this.respawnT = this.mode === 'practice' ? 1.0 : 1.5;
     this.vx = 0;
     this.vy = 0;
@@ -226,6 +325,9 @@ export class Player {
       this.weapon = 'nova';
       this.level = 1;
       this.retro = false;
+      this.rocketCd = 0;
+      this.droneCd = 0;
+      this.droneT = 0;
     }
     // Limpia proyectiles cercanos al reaparacer
     for (const b of game.enemyBullets) {
@@ -289,6 +391,7 @@ export class Player {
     this.fireCd = stats.cd;
     game.audio.play(this.weapon === 'enjambre' ? 'shoot_missile' : `shoot_${this.weapon}`);
   }
+
 
   // Dispara una salva del arma activa hacia delante (dir = 1) o hacia atrás (dir = -1)
   fireSalvo(game, stats, dir) {
@@ -357,6 +460,26 @@ export class Player {
           color: '#ff5fa2', life: 1.35,
         }));
         game.addParticle({ x: mx + 8 * dir, y: my, vx: -dir * rand(70, 140), vy: rand(-40, 40), life: 0.22, size: 7, color: '#ff9ad2', kind: 'dot', glow: true, drag: 2 });
+        return true;
+      }
+      case 'riel': {
+        game.bullets.push(new PlayerBullet('slug', mx + 8 * dir, my, dir * stats.speed, 0, {
+          r: 9, dmg: stats.damage, pierce: stats.pierce, color: '#ffd75e', life: 0.9,
+        }));
+        game.addParticle({ x: mx + 10 * dir, y: my, vx: -dir * rand(140, 280), vy: rand(-30, 30), life: 0.16, size: 6, color: '#fff3b0', kind: 'dot', glow: true, drag: 3 });
+        return true;
+      }
+      case 'metralla': {
+        const n = stats.count;
+        for (let i = 0; i < n; i++) {
+          const off = n === 1 ? 0 : (i / (n - 1) - 0.5) * stats.spread;
+          const vy = Math.sin(off) * stats.speed;
+          const vx = dir * Math.cos(off) * stats.speed;
+          game.bullets.push(new PlayerBullet('pellet', mx, my + off * 24, vx, vy, {
+            r: 4, dmg: stats.damage, color: '#ff6f61', life: 0.42,
+          }));
+        }
+        game.addParticle({ x: mx, y: my, vx: dir * rand(100, 220), vy: rand(-60, 60), life: 0.12, size: 6, color: '#ffb3a0', kind: 'dot', glow: true, drag: 3 });
         return true;
       }
       default:
@@ -469,6 +592,8 @@ export class Player {
     }
     ctx.restore();
 
+    if (this.droneT > 0) this.drawDrone(ctx);
+
     // Anillo de escudo (celdas)
     if (this.shield > 0 || this.permanentShield) {
       const flash = this.shieldFlash > 0 ? this.shieldFlash * 1.6 : 0;
@@ -506,5 +631,45 @@ export class Player {
     if (this.hitFlash > 0) {
       drawGlow(ctx, xt, yt, 70, '#ffffff', Math.min(0.7, this.hitFlash * 1.8));
     }
+  }
+
+  drawDrone(ctx) {
+    const x = this.droneX;
+    const y = this.droneY;
+    const blink = this.droneT < 1.5 && Math.floor(this.t * 16) % 2 === 0;
+    if (blink) return;
+    drawGlow(ctx, x, y, 28, DRONE.color, 0.55 + 0.12 * Math.sin(this.t * 6));
+    ctx.save();
+    ctx.translate(x, y);
+    // Pequeño casco hexagonal
+    ctx.fillStyle = '#0a2a24';
+    ctx.strokeStyle = '#c9ffe0';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * TAU + Math.PI / 6;
+      const px = Math.cos(a) * 9;
+      const py = Math.sin(a) * 9;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Núcleo y tobera
+    ctx.fillStyle = DRONE.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.4 + Math.sin(this.t * 9) * 0.6, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = '#eafff3';
+    ctx.beginPath();
+    ctx.arc(-0.8, -0.8, 1.2, 0, TAU);
+    ctx.fill();
+    ctx.fillStyle = withAlpha(DRONE.color, 0.7);
+    ctx.beginPath();
+    ctx.moveTo(-8, -3);
+    ctx.lineTo(-16 - Math.sin(this.t * 30) * 3, 0);
+    ctx.lineTo(-8, 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
   }
 }

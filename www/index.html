@@ -89,6 +89,14 @@
               <span class="meter-label">EMP</span>
               <div id="hud-emp" class="pips"></div>
             </div>
+            <div class="meter meter-rocket">
+              <span class="meter-label">COHETES</span>
+              <div class="bar"><i id="hud-rocket"></i></div>
+            </div>
+            <div class="meter meter-drone">
+              <span class="meter-label">DRON</span>
+              <div class="bar"><i id="hud-drone"></i></div>
+            </div>
             <div class="meter meter-dash">
               <span class="meter-label">IMPULSO</span>
               <div class="bar"><i id="hud-dash"></i></div>
@@ -100,6 +108,8 @@
       </div>
 
       <div id="touch-controls" class="touch-controls" aria-hidden="true">
+        <button id="t-rocket" class="tbtn tbtn-small tbtn-rocket" type="button" aria-label="Cohetes tácticos"><span class="tbtn-key">COHETE</span><span id="t-rocket-count" class="tbtn-badge"></span></button>
+        <button id="t-drone" class="tbtn tbtn-small tbtn-drone" type="button" aria-label="Dron auxiliar"><span class="tbtn-key">DRON</span><span id="t-drone-count" class="tbtn-badge"></span></button>
         <button id="t-dash" class="tbtn tbtn-small" type="button" aria-label="Impulso"><span class="tbtn-key">IMPULSO</span></button>
         <button id="t-special" class="tbtn tbtn-small tbtn-accent" type="button" aria-label="Pulso EMP"><span class="tbtn-key">EMP</span><span id="t-special-count" class="tbtn-badge"></span></button>
         <button id="t-fire" class="tbtn tbtn-fire" type="button" aria-label="Disparar"><span class="tbtn-key">FUEGO</span></button>
@@ -142,7 +152,7 @@
             <button id="btn-practice-open" class="mode-card mc-practice" type="button">
               <div class="mc-top"><span class="mc-tag">MODO 02</span><span class="mc-record">MEJOR MARCA <b id="menu-best-practice">0</b></span></div>
               <div class="mc-name">PRÁCTICA</div>
-              <div class="mc-desc">Vidas infinitas, escudo permanente y las cinco armas a nivel 3 con Retrodisparo. Elige sector de inicio y entrena.</div>
+              <div class="mc-desc">Vidas infinitas, escudo permanente y las siete armas a nivel 3 con Retrodisparo, cohetes y dron. Elige sector de inicio y entrena.</div>
               <div class="mc-cta">ENTRENAR <span class="mc-arrow">▶</span></div>
             </button>
           </div>
@@ -157,7 +167,7 @@
             </div>
           </div>
 
-          <div class="menu-foot">v1.3.0 · Web y Android · Teclado o táctil</div>
+          <div class="menu-foot">v1.4.0 · Web y Android · Teclado o táctil</div>
         </div>
 
         <aside class="menu-aside">
@@ -203,7 +213,7 @@
       <div class="panel practice-panel">
         <div class="panel-kicker">MODO ENTRENAMIENTO</div>
         <h2 class="panel-title">PRÁCTICA</h2>
-        <p class="panel-sub">Vidas infinitas, escudo siempre a tope, todas las armas disponibles a <b>Nivel 3</b> y <b>Retrodisparo</b> siempre activo. Los jefes aparecen en los sectores 5, 10, 15, 20 y 25.</p>
+        <p class="panel-sub">Vidas infinitas, escudo siempre a tope, todas las armas disponibles a <b>Nivel 3</b> y <b>Retrodisparo</b> siempre activo. Los <b>cohetes</b> y el <b>dron</b> se lanzan cuando quieras con recarga corta. Los jefes aparecen en los sectores 5, 10, 15, 20 y 25.</p>
 
         <div class="setup-block">
           <div class="setup-label">SECTOR DE INICIO</div>
@@ -220,7 +230,7 @@
         </div>
 
         <div class="setup-block">
-          <div class="setup-label">ARMA INICIAL <span class="setup-hint">(puedes cambiarla en vuelo con 1–5 o desde la barra inferior)</span></div>
+          <div class="setup-label">ARMA INICIAL <span class="setup-hint">(puedes cambiarla en vuelo con 1–7 o desde la barra inferior)</span></div>
           <div id="setup-weapons" class="setup-weapons" role="group" aria-label="Arma inicial"></div>
         </div>
 
@@ -259,7 +269,9 @@
                 <div class="keyrow"><span class="keys"><kbd>Espacio</kbd> <em>o</em> <kbd>J</kbd></span><span>Disparar (mantén pulsado)</span></div>
                 <div class="keyrow"><span class="keys"><kbd>Shift</kbd> <em>o</em> <kbd>K</kbd></span><span>Impulso: esquiva invulnerable de 0,17 s</span></div>
                 <div class="keyrow"><span class="keys"><kbd>E</kbd> <em>o</em> <kbd>L</kbd></span><span>Pulso EMP: borra proyectiles y daña a todos</span></div>
-                <div class="keyrow"><span class="keys"><kbd>1</kbd>–<kbd>5</kbd></span><span>Cambiar de arma (solo en Práctica)</span></div>
+                <div class="keyrow"><span class="keys"><kbd>Q</kbd> <em>o</em> <kbd>U</kbd></span><span>Cohetes tácticos: salva de área bajo demanda</span></div>
+                <div class="keyrow"><span class="keys"><kbd>R</kbd></span><span>Dron auxiliar: escolta que dispara sola unos segundos</span></div>
+                <div class="keyrow"><span class="keys"><kbd>1</kbd>–<kbd>7</kbd></span><span>Cambiar de arma (solo en Práctica)</span></div>
                 <div class="keyrow"><span class="keys"><kbd>P</kbd> <em>o</em> <kbd>Esc</kbd></span><span>Pausa / reanudar</span></div>
               </div>
               <div class="ctrl-card">
@@ -268,6 +280,8 @@
                 <div class="touch-row"><div class="touch-ico fire"></div><div><b>FUEGO</b><span>Botón grande inferior derecho. Con el auto-disparo activado (por defecto en táctil) no hace falta mantenerlo pulsado.</span></div></div>
                 <div class="touch-row"><div class="touch-ico dash"></div><div><b>IMPULSO</b><span>Esquiva rápidamente en la dirección en la que te mueves. Si estás quieto, avanzas hacia la derecha.</span></div></div>
                 <div class="touch-row"><div class="touch-ico emp"></div><div><b>EMP</b><span>Pantalla limpia de proyectiles enemigos. En Práctica es infinito con 1 segundo de recarga.</span></div></div>
+                <div class="touch-row"><div class="touch-ico rocket"></div><div><b>COHETE</b><span>Lanza una salva de cohetes explosivos cuando quieras. Recarga más rápido en Práctica.</span></div></div>
+                <div class="touch-row"><div class="touch-ico drone"></div><div><b>DRON</b><span>Despliega un dron que te acompaña y dispara solo durante 10 segundos.</span></div></div>
               </div>
             </div>
             <div class="tips">
@@ -275,6 +289,8 @@
               <div class="tip"><b>Escudo</b> Cada celda absorbe un impacto. Los recogibles de escudo rellenan 2 celdas (máximo 5).</div>
               <div class="tip"><b>Vida extra</b> En Arcade ganas una vida extra cada 30.000 puntos (hasta 9 vidas).</div>
               <div class="tip"><b>Retrodisparo</b> Complemento que replica hacia atrás la salva del arma activa. En Práctica está siempre activo; en Arcade se recoge y se pierde al caer.</div>
+              <div class="tip"><b>Cohetes</b> Pulsa <kbd>Q</kbd> o el botón COHETE para lanzar una salva de dos cohetes de área. Tienen recarga corta y no sustituyen a tu arma principal.</div>
+              <div class="tip"><b>Dron</b> Pulsa <kbd>R</kbd> o el botón DRON para desplegar un dron que te escolta y ataca solo durante 10 s, con su propia recarga.</div>
               <div class="tip"><b>Jefes</b> Aparecen al final de los sectores 5, 10, 15… Alternan entre HIDRA-9 y GÓLEM MAGMA y se enfurecen al bajar de 66 % y 33 % de salud.</div>
             </div>
           </div>

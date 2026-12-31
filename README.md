@@ -24,7 +24,7 @@ La experiencia clásica, pensada para puntuar y superar tu récord.
 Un laboratorio de pruebas sin castigo para dominar todas las armas.
 
 - **Vidas infinitas**, **escudo permanente de 5 celdas** y **EMP ilimitado** con 1 s de recarga.
-- Las **5 armas** están disponibles en **nivel 3** desde el principio: cámbialas con las teclas `1`–`5` o desde la barra inferior de la pantalla. El **Retrodisparo** está siempre activo para probar el fuego trasero con cualquier arma.
+- Las **7 armas** están disponibles en **nivel 3** desde el principio: cámbialas con las teclas `1`–`7` o desde la barra inferior de la pantalla. El **Retrodisparo** está siempre activo, y los **cohetes** y el **dron** recargan más rápido.
 - Elige el **arma inicial** y el **sector de inicio** (1 a 25) antes de despegar. Los sectores múltiplos de 5 incluyen jefe.
 - También guarda tu mejor puntuación de práctica.
 - Desde la pausa puedes **Finalizar práctica** para ver el resumen de la sesión o **Salir al menú**.
@@ -43,13 +43,15 @@ El juego se pausa solo cuando la pestaña o la app pasa a segundo plano.
 | Disparar (mantener pulsado) | `Espacio` o `J` |
 | Impulso (esquiva invulnerable de 0,17 s) | `Shift` o `K` |
 | Pulso EMP (borra proyectiles y daña a todos) | `E` o `L` |
-| Cambiar de arma (solo Práctica) | `1`–`5` |
+| Cohetes tácticos (salva de área bajo demanda) | `Q` o `U` |
+| Dron auxiliar (escolta que dispara sola) | `R` |
+| Cambiar de arma (solo Práctica) | `1`–`7` |
 | Pausa / reanudar | `P` o `Esc` |
 
 ### Táctil (móvil y tableta)
 
 - **Joystick flotante**: toca y arrastra en la mitad izquierda de la pantalla; el joystick aparece donde apoyas el dedo.
-- **Botones**: `FUEGO`, `IMPULSO` y `EMP` en la esquina inferior derecha.
+- **Botones**: `FUEGO`, `COHETE`, `DRON`, `IMPULSO` y `EMP` en la esquina inferior derecha.
 - **Barra de armas**: en Práctica, pulsa un arma de la barra inferior para cambiarla al instante.
 - **Auto-disparo**: activado por defecto en pantallas táctiles (configurable en Ajustes o en la pausa).
 
@@ -68,10 +70,18 @@ Todas las armas tienen 3 niveles (`NV1`, `NV2`, `NV3`). En Arcade se mejoran rec
 | **Misiles Enjambre** | `3` | Misiles guiados | 2–4 misiles que persiguen blancos y estallan en área. |
 | **Arco Tesla** | `4` | Rayo encadenado | Descarga rápida de corto alcance que salta entre enemigos cercanos (2–4 saltos). |
 | **Cañón de Fusión** | `5` | Orbe explosivo | Orbe lento que detona en una gran explosión. Devastador contra grupos y jefes. |
+| **Cañón de Riel** | `6` | Dardo hipersónico | Proyectil muy rápido y contundente que atraviesa varios objetivos en fila (3–5 según nivel). |
+| **Metralla** | `7` | Perdigones de corto alcance | Abanico de 5–9 perdigones con gran daño a bocajarro y poco alcance. |
 
-### Complemento Retrodisparo
+### Complementos
 
-El **Retrodisparo** no es un arma aparte: es un complemento que, mientras está activo, replica hacia atrás la misma salva del arma que llevas equipada (abanico de Nova, haz Prisma, misiles, arco Tesla u orbe de Fusión), con su mismo nivel y estadísticas. En **Práctica** está activo siempre; en **Arcade** se recoge como cápsula y se pierde al caer.
+Los complementos no sustituyen al arma principal: se combinan con ella.
+
+| Complemento | Cómo se usa | Efecto |
+| --- | --- | --- |
+| **Retrodisparo** | En Práctica siempre activo; en Arcade se recoge como cápsula y se pierde al caer. | Replica hacia atrás la misma salva del arma equipada, con su nivel y estadísticas. |
+| **Cohetes Tácticos** | `Q` / `U` o botón `COHETE` cuando quieras. | Lanza una salva de 2 cohetes de área hacia delante. Recarga de 2,8 s en Arcade y 1 s en Práctica. |
+| **Dron Auxiliar** | `R` o botón `DRON` cuando quieras. | Despliega un dron que te escolta y dispara solo al objetivo más cercano durante 10 s. Recarga de 13 s en Arcade y 6 s en Práctica. |
 
 ## Mejoras y recogibles
 

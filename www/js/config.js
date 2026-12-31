@@ -12,7 +12,7 @@ export const MAX_EMP = 3;
 export const EXTRA_LIFE_EVERY = 30000;
 export const PRACTICE_MAX_SECTOR = 25;
 
-export const WEAPON_ORDER = ['nova', 'prisma', 'enjambre', 'tesla', 'fusion'];
+export const WEAPON_ORDER = ['nova', 'prisma', 'enjambre', 'tesla', 'fusion', 'riel', 'metralla'];
 
 export const WEAPONS = {
   nova: {
@@ -40,6 +40,42 @@ export const WEAPONS = {
     color: '#ff5fa2',
     desc: 'Orbe lento que detona en una gran explosión. Devastador contra grupos.',
   },
+  riel: {
+    name: 'Cañón de Riel',
+    color: '#ffd75e',
+    desc: 'Dardo hipersónico que atraviesa varios objetivos en fila. Potente pero lento.',
+  },
+  metralla: {
+    name: 'Metralla',
+    color: '#ff6f61',
+    desc: 'Abanico de perdigones de corto alcance. Devastadora a bocajarro.',
+  },
+};
+
+// Complementos que se lanzan a voluntad con su propia tecla o botón
+export const ROCKET = {
+  name: 'Cohetes Tácticos',
+  color: '#ff7a59',
+  count: 2,
+  damage: 3.5,
+  splash: 4.5,
+  splashRadius: 92,
+  speed: 1040,
+  maxSpeed: 1380,
+  cooldownPractice: 1.0,
+  cooldownArcade: 2.8,
+};
+
+export const DRONE = {
+  name: 'Dron Auxiliar',
+  color: '#7dffb0',
+  duration: 10,
+  fireCd: 0.32,
+  damage: 1.1,
+  range: 620,
+  speed: 980,
+  cooldownPractice: 6.0,
+  cooldownArcade: 13.0,
 };
 
 // Estadísticas de arma según nivel (1..3)
@@ -78,6 +114,21 @@ export function weaponStats(id, lvl) {
         splash: [2.0, 2.6, 3.2][L - 1],
         splashRadius: [92, 112, 132][L - 1],
         speed: 560,
+      };
+    case 'riel':
+      return {
+        cd: [0.42, 0.36, 0.30][L - 1],
+        damage: [6.0, 7.5, 9.0][L - 1],
+        pierce: [3, 4, 5][L - 1],
+        speed: 2200,
+      };
+    case 'metralla':
+      return {
+        cd: [0.40, 0.36, 0.32][L - 1],
+        count: [5, 7, 9][L - 1],
+        damage: [1.0, 1.15, 1.3][L - 1],
+        spread: 0.62,
+        speed: 860,
       };
     case 'nova':
     default:

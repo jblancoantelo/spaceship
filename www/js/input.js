@@ -11,6 +11,8 @@ const KEYMAP = {
   fire: ['Space', 'KeyJ'],
   dash: ['ShiftLeft', 'ShiftRight', 'KeyK'],
   special: ['KeyE', 'KeyL'],
+  rocket: ['KeyQ', 'KeyU'],
+  drone: ['KeyR'],
 };
 
 const CAPTURE_KEYS = ['Space', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
@@ -22,7 +24,7 @@ export class Input {
     this.just = new Set();
     this.enabled = false; // solo se captura el joystick mientras se juega
     this.touch = { active: false, id: null, bx: 0, by: 0, cx: 0, cy: 0 };
-    this.buttons = { fire: false, dash: false, special: false };
+    this.buttons = { fire: false, dash: false, special: false, rocket: false, drone: false };
     this.maxR = 72;
     this.usingTouch = false;
     this._bind();
@@ -37,6 +39,8 @@ export class Input {
       if (!this.enabled) return;
       if (KEYMAP.dash.includes(code)) this.just.add('dash');
       if (KEYMAP.special.includes(code)) this.just.add('special');
+      if (KEYMAP.rocket.includes(code)) this.just.add('rocket');
+      if (KEYMAP.drone.includes(code)) this.just.add('drone');
       for (let i = 0; i < WEAPON_ORDER.length; i++) {
         if (code === 'Digit' + (i + 1) || code === 'Numpad' + (i + 1)) this.just.add('weapon' + i);
       }
@@ -107,7 +111,7 @@ export class Input {
     if (!this.enabled) return;
     this.usingTouch = true;
     this.buttons[name] = true;
-    if (name === 'dash' || name === 'special') this.just.add(name);
+    if (name === 'dash' || name === 'special' || name === 'rocket' || name === 'drone') this.just.add(name);
   }
 
   releaseButton(name) {
@@ -118,6 +122,8 @@ export class Input {
     this.buttons.fire = false;
     this.buttons.dash = false;
     this.buttons.special = false;
+    this.buttons.rocket = false;
+    this.buttons.drone = false;
   }
 
   resetState() {
