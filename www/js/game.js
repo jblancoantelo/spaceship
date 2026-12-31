@@ -927,6 +927,7 @@ export class Game {
       return weightedPick([
         [{ kind: 'weapon', weapon: this.rollWeapon() }, 18],
         [{ kind: 'shield' }, 26],
+        [{ kind: 'retro' }, 8],
         [{ kind: 'overdrive' }, 16],
         [{ kind: 'timewarp' }, 16],
         [{ kind: 'emp' }, 8],
@@ -934,8 +935,9 @@ export class Game {
       ]);
     }
     return weightedPick([
-      [{ kind: 'weapon', weapon: this.rollWeapon() }, 40],
+      [{ kind: 'weapon', weapon: this.rollWeapon() }, 38],
       [{ kind: 'shield' }, 20],
+      [{ kind: 'retro' }, 8],
       [{ kind: 'overdrive' }, 10],
       [{ kind: 'timewarp' }, 10],
       [{ kind: 'emp' }, 10],
@@ -984,6 +986,20 @@ export class Game {
             this.audio.play('pickup');
             this.checkExtraLife();
           }
+        }
+        break;
+      }
+      case 'retro': {
+        if (p.retro) {
+          this.score += 300;
+          fx('RETRODISPARO ACTIVO +300', '#ff4d6d');
+          this.audio.play('pickup');
+          this.checkExtraLife();
+        } else {
+          p.retro = true;
+          fx('¡RETRODISPARO!', '#ff4d6d');
+          this.floatingText(p.x, p.y - 72, 'Tu arma dispara también por detrás', '#ffd0d8', 14);
+          this.audio.play('pickup');
         }
         break;
       }

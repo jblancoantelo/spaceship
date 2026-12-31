@@ -9,7 +9,7 @@ const CHORDS = [
 ];
 
 const THROTTLE = {
-  shoot_nova: 0.05, shoot_prisma: 0.05, shoot_tesla: 0.08, shoot_missile: 0.06, shoot_fusion: 0.05, shoot_retro: 0.05,
+  shoot_nova: 0.05, shoot_prisma: 0.05, shoot_tesla: 0.08, shoot_missile: 0.06, shoot_fusion: 0.05,
   hit: 0.04, explode: 0.045, explodeBig: 0.08, pickup: 0.03, shieldUp: 0.08, shieldHit: 0.1,
   emp: 0.2, dash: 0.15, bossAlarm: 0.5, sectorClear: 0.5, laserCharge: 0.3, deny: 0.15,
 };
@@ -368,10 +368,6 @@ export class AudioEngine {
       case 'shoot_fusion':
         this.tone(t, 150, 48, 0.3, 'sawtooth', 0.1);
         this.noise(t, 0.22, 0.07, 700, 120, 1, 'lowpass');
-        break;
-      case 'shoot_retro':
-        this.tone(t, 720, 300, 0.08, 'square', 0.034);
-        this.tone(t, 300, 720, 0.08, 'triangle', 0.024);
         break;
       case 'hit':
         this.noise(t, 0.035, 0.05, 2200, 1400, 2, 'bandpass');

@@ -17,14 +17,14 @@ La experiencia clásica, pensada para puntuar y superar tu récord.
 - **5 vidas** y **3 celdas de escudo** al empezar.
 - Récord persistente en el dispositivo y contador animado en la pantalla de resultados.
 - **Vida extra cada 30.000 puntos** (hasta 9 vidas; a partir de ahí, +2.000 puntos).
-- Al perder una vida reapareces a los 1,5 s con 2,6 s de invulnerabilidad. **El arma vuelve a Pulso Nova Nv.1**: si caes, pierdes las mejoras.
+- Al perder una vida reapareces a los 1,5 s con 2,6 s de invulnerabilidad. **El arma vuelve a Pulso Nova Nv.1 y pierdes el Retrodisparo**: si caes, pierdes las mejoras.
 - La partida termina cuando se agotan las vidas. Pausa disponible en cualquier momento (botón del HUD, `P` o `Esc`).
 
 ### Práctica
 Un laboratorio de pruebas sin castigo para dominar todas las armas.
 
 - **Vidas infinitas**, **escudo permanente de 5 celdas** y **EMP ilimitado** con 1 s de recarga.
-- Las **6 armas** están disponibles en **nivel 3** desde el principio: cámbialas con las teclas `1`–`6` o desde la barra inferior de la pantalla.
+- Las **5 armas** están disponibles en **nivel 3** desde el principio: cámbialas con las teclas `1`–`5` o desde la barra inferior de la pantalla. El **Retrodisparo** está siempre activo para probar el fuego trasero con cualquier arma.
 - Elige el **arma inicial** y el **sector de inicio** (1 a 25) antes de despegar. Los sectores múltiplos de 5 incluyen jefe.
 - También guarda tu mejor puntuación de práctica.
 - Desde la pausa puedes **Finalizar práctica** para ver el resumen de la sesión o **Salir al menú**.
@@ -43,7 +43,7 @@ El juego se pausa solo cuando la pestaña o la app pasa a segundo plano.
 | Disparar (mantener pulsado) | `Espacio` o `J` |
 | Impulso (esquiva invulnerable de 0,17 s) | `Shift` o `K` |
 | Pulso EMP (borra proyectiles y daña a todos) | `E` o `L` |
-| Cambiar de arma (solo Práctica) | `1`–`6` |
+| Cambiar de arma (solo Práctica) | `1`–`5` |
 | Pausa / reanudar | `P` o `Esc` |
 
 ### Táctil (móvil y tableta)
@@ -68,7 +68,10 @@ Todas las armas tienen 3 niveles (`NV1`, `NV2`, `NV3`). En Arcade se mejoran rec
 | **Misiles Enjambre** | `3` | Misiles guiados | 2–4 misiles que persiguen blancos y estallan en área. |
 | **Arco Tesla** | `4` | Rayo encadenado | Descarga rápida de corto alcance que salta entre enemigos cercanos (2–4 saltos). |
 | **Cañón de Fusión** | `5` | Orbe explosivo | Orbe lento que detona en una gran explosión. Devastador contra grupos y jefes. |
-| **Retrodisparo** | `6` | Abanico doble | Dispara abanicos de plasma hacia delante y por detrás de la nave a la vez. |
+
+### Complemento Retrodisparo
+
+El **Retrodisparo** no es un arma aparte: es un complemento que, mientras está activo, replica hacia atrás la misma salva del arma que llevas equipada (abanico de Nova, haz Prisma, misiles, arco Tesla u orbe de Fusión), con su mismo nivel y estadísticas. En **Práctica** está activo siempre; en **Arcade** se recoge como cápsula y se pierde al caer.
 
 ## Mejoras y recogibles
 
@@ -76,6 +79,7 @@ Todas las armas tienen 3 niveles (`NV1`, `NV2`, `NV3`). En Arcade se mejoran rec
 | --- | --- |
 | **Arma** | En Arcade cambia al arma recogida o, si ya la llevas, sube un nivel (máx. 3). Al máximo o en Práctica suma **+300 puntos**. |
 | **Escudo** | Rellena 2 celdas (máx. 5). Cada celda absorbe un impacto. Si ya está lleno, **+250 puntos**. |
+| **Retrodisparo** | Activa el complemento de fuego trasero con el arma activa. Si ya está activo o en Práctica, **+300 puntos**. |
 | **Pulso EMP** | +1 carga de EMP en Arcade (máx. 3). En Práctica, **+150 puntos** (allí es ilimitado). |
 | **Sobrecarga** | 8 s con la cadencia de disparo multiplicada por 1,75 y +6 % de velocidad (acumulable hasta 16 s). |
 | **Tiempo Balístico** | 4,5 s que ralentizan el mundo (enemigos, meteoritos, jefes y proyectiles enemigos) al 42 % (acumulable hasta 12 s). |

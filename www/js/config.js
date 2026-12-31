@@ -12,7 +12,7 @@ export const MAX_EMP = 3;
 export const EXTRA_LIFE_EVERY = 30000;
 export const PRACTICE_MAX_SECTOR = 25;
 
-export const WEAPON_ORDER = ['nova', 'prisma', 'enjambre', 'tesla', 'fusion', 'retro'];
+export const WEAPON_ORDER = ['nova', 'prisma', 'enjambre', 'tesla', 'fusion'];
 
 export const WEAPONS = {
   nova: {
@@ -39,11 +39,6 @@ export const WEAPONS = {
     name: 'Cañón de Fusión',
     color: '#ff5fa2',
     desc: 'Orbe lento que detona en una gran explosión. Devastador contra grupos.',
-  },
-  retro: {
-    name: 'Retrodisparo',
-    color: '#ff4d6d',
-    desc: 'Abanico de plasma hacia delante y por detrás de la nave. Cubre ambos flancos.',
   },
 };
 
@@ -83,14 +78,6 @@ export function weaponStats(id, lvl) {
         splash: [2.0, 2.6, 3.2][L - 1],
         splashRadius: [92, 112, 132][L - 1],
         speed: 560,
-      };
-    case 'retro':
-      return {
-        cd: [0.18, 0.165, 0.15][L - 1],
-        count: [3, 4, 5][L - 1],
-        damage: [0.9, 1.1, 1.3][L - 1],
-        spread: [0.28, 0.33, 0.38][L - 1],
-        speed: 960,
       };
     case 'nova':
     default:
@@ -152,6 +139,7 @@ export const ASTEROIDS = {
 // ------------------------------------------------------------
 export const PICKUPS = {
   shield: { name: 'Escudo', color: '#4fe9ff' },
+  retro: { name: 'Retrodisparo', color: '#ff4d6d' },
   emp: { name: 'Pulso EMP', color: '#c49bff' },
   overdrive: { name: 'Sobrecarga', color: '#ffb347' },
   timewarp: { name: 'Tiempo Balístico', color: '#7dffb0' },

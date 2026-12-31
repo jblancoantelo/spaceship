@@ -82,15 +82,14 @@ function currentVersionEntry() {
 const fmtNum = (v) => String(v).replace('.', ',');
 const fmtMult = (m) => fmtNum(Math.round(m * 100) / 100);
 
-const SHORT_NAMES = { nova: 'Nova', prisma: 'Prisma', enjambre: 'Misiles', tesla: 'Tesla', fusion: 'Fusión', retro: 'Retro' };
-const PICK_NAMES = { nova: 'Pulso Nova', prisma: 'Láser Prisma', enjambre: 'Misiles', tesla: 'Arco Tesla', fusion: 'Fusión', retro: 'Retrodisparo' };
+const SHORT_NAMES = { nova: 'Nova', prisma: 'Prisma', enjambre: 'Misiles', tesla: 'Tesla', fusion: 'Fusión' };
+const PICK_NAMES = { nova: 'Pulso Nova', prisma: 'Láser Prisma', enjambre: 'Misiles', tesla: 'Arco Tesla', fusion: 'Fusión' };
 const WEAPON_TAGS = {
   nova: 'Abanico de plasma',
   prisma: 'Haz perforante',
   enjambre: 'Misiles guiados',
   tesla: 'Rayo en cadena',
   fusion: 'Orbe explosivo',
-  retro: 'Doble dirección',
 };
 
 const LEVEL_FMT = {
@@ -99,7 +98,6 @@ const LEVEL_FMT = {
   enjambre: (s) => `${s.count} misiles · daño ${fmtNum(s.damage)} (+${fmtNum(s.splash)} área) · cd ${fmtNum(s.cd)} s`,
   tesla: (s) => `Daño ${fmtNum(s.damage)} · cadena ${s.chain} · alcance ${s.range} px`,
   fusion: (s) => `Daño ${fmtNum(s.damage)} (+${fmtNum(s.splash)} área) · radio ${s.splashRadius} px · cd ${fmtNum(s.cd)} s`,
-  retro: (s) => `${s.count} proyectiles por sentido · daño ${fmtNum(s.damage)} · cd ${fmtNum(s.cd)} s`,
 };
 
 const ASTEROID_DESC = {
@@ -1132,6 +1130,7 @@ export class UI {
 
     // Mejoras activas
     let buffs = '';
+    if (p.retro) buffs += '<span class="buff" style="--bc:#ff4d6d">Retrodisparo</span>';
     if (p.overdrive > 0) buffs += `<span class="buff" style="--bc:#ffb347">Sobrecarga ${p.overdrive.toFixed(1)} s</span>`;
     if (p.timewarp > 0) buffs += `<span class="buff" style="--bc:#7dffb0">Tiempo balístico ${p.timewarp.toFixed(1)} s</span>`;
     if (p.slow > 0) buffs += `<span class="buff" style="--bc:#8fe6ff">Congelado ${p.slow.toFixed(1)} s</span>`;

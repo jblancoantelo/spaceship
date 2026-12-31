@@ -24,6 +24,8 @@ export class Player {
 
     this.weapon = 'nova';
     this.level = mode === 'practice' ? 3 : 1;
+    // Complemento Retrodisparo: replica hacia atrás la salva del arma activa
+    this.retro = mode === 'practice';
 
     this.maxShield = MAX_SHIELD;
     this.permanentShield = mode === 'practice';
@@ -223,6 +225,7 @@ export class Player {
     if (this.mode === 'arcade') {
       this.weapon = 'nova';
       this.level = 1;
+      this.retro = false;
     }
     // Limpia proyectiles cercanos al reaparacer
     for (const b of game.enemyBullets) {
@@ -273,8 +276,24 @@ export class Player {
 
   fire(game) {
     const stats = weaponStats(this.weapon, this.level);
-    const mx = this.x + 34;
+    // Con Retrodisparo se replica la misma salva espejada hacia atrás
+    const dirs = this.retro ? [1, -1] : [1];
+    let fired = false;
+    for (const dir of dirs) {
+      if (this.fireSalvo(game, stats, dir)) fired = true;
+    }
+    if (!fired) {
+      this.fireCd = 0.06;
+      return;
+    }
+    this.fireCd = stats.cd;
+    game.audio.play(this.weapon === 'enjambre' ? 'shoot_missile' : `shoot_${this.weapon}`);
+  }
+
+  // Dispara una salva del arma activa hacia delante (dir = 1) o hacia atrás (dir = -1)
+  fireSalvo(game, stats, dir) {
     const my = this.y;
+    const mx = this.x + 34 * dir;
 
     switch (this.weapon) {
       case 'nova': {
@@ -282,47 +301,37 @@ export class Player {
         for (let i = 0; i < n; i++) {
           const off = n === 1 ? 0 : (i / (n - 1) - 0.5) * stats.spread;
           const vy = Math.sin(off) * stats.speed;
-          const vx = Math.cos(off) * stats.speed;
+          const vx = dir * Math.cos(off) * stats.speed;
           game.bullets.push(new PlayerBullet('bolt', mx, my + off * 52, vx, vy, {
             r: 6, dmg: stats.damage, color: '#3ee8ff', life: 1.5,
           }));
         }
-        this.fireCd = stats.cd;
-        game.audio.play('shoot_nova');
-        game.addParticle({ x: mx, y: my, vx: rand(80, 190), vy: rand(-40, 40), life: 0.12, size: 4, color: '#bff6ff', kind: 'dot', glow: true, drag: 3 });
-        break;
+        game.addParticle({ x: mx, y: my, vx: dir * rand(80, 190), vy: rand(-40, 40), life: 0.12, size: 4, color: '#bff6ff', kind: 'dot', glow: true, drag: 3 });
+        return true;
       }
       case 'prisma': {
-        game.bullets.push(new PlayerBullet('prism', mx, my, stats.speed, 0, {
+        game.bullets.push(new PlayerBullet('prism', mx, my, dir * stats.speed, 0, {
           r: 10, dmg: stats.damage, pierce: stats.pierce, color: '#b388ff', life: 0.95,
         }));
-        this.fireCd = stats.cd;
-        game.audio.play('shoot_prisma');
-        game.addParticle({ x: mx + 6, y: my, vx: rand(120, 260), vy: rand(-30, 30), life: 0.14, size: 5, color: '#d9c8ff', kind: 'dot', glow: true, drag: 3 });
-        break;
+        game.addParticle({ x: mx + 6 * dir, y: my, vx: dir * rand(120, 260), vy: rand(-30, 30), life: 0.14, size: 5, color: '#d9c8ff', kind: 'dot', glow: true, drag: 3 });
+        return true;
       }
       case 'enjambre': {
         const n = stats.count;
         for (let i = 0; i < n; i++) {
           const off = i - (n - 1) / 2;
           const a = off * 0.24;
-          game.bullets.push(new PlayerBullet('missile', mx, my + off * 10, Math.cos(a) * stats.speed, Math.sin(a) * stats.speed, {
+          game.bullets.push(new PlayerBullet('missile', mx, my + off * 10, dir * Math.cos(a) * stats.speed, Math.sin(a) * stats.speed, {
             r: 7, dmg: stats.damage, splash: stats.splash, splashRadius: stats.splashRadius,
             color: '#ffb347', life: 2.4, homing: true, speed: stats.speed, maxSpeed: 1150, accel: 1150, turn: 4.4,
           }));
         }
-        this.fireCd = stats.cd;
-        game.audio.play('shoot_missile');
-        break;
+        return true;
       }
       case 'tesla': {
-        const ox = this.x + 22;
-        const oy = this.y;
-        const first = game.findNearestTarget(ox, oy, stats.range);
-        if (!first) {
-          this.fireCd = 0.06;
-          return;
-        }
+        const ox = this.x + 22 * dir;
+        const first = game.findNearestTarget(ox, my, stats.range);
+        if (!first) return false;
         let dmg = stats.damage;
         const hit = new Set();
         const hops = [];
@@ -339,45 +348,19 @@ export class Player {
           hops.push({ x: next.x, y: next.y });
           last = next;
         }
-        game.beams.push({ ox: ox + 6, oy, hops, life: 0.1, maxLife: 0.1, color: '#b6ff7a' });
-        this.fireCd = stats.cd;
-        game.audio.play('shoot_tesla');
-        break;
+        game.beams.push({ ox: ox + 6 * dir, oy: my, hops, life: 0.1, maxLife: 0.1, color: '#b6ff7a' });
+        return true;
       }
       case 'fusion': {
-        game.bullets.push(new PlayerBullet('fusion', mx + 6, my, stats.speed, 0, {
+        game.bullets.push(new PlayerBullet('fusion', mx + 6 * dir, my, dir * stats.speed, 0, {
           r: 13, dmg: stats.damage, splash: stats.splash, splashRadius: stats.splashRadius,
           color: '#ff5fa2', life: 1.35,
         }));
-        this.fireCd = stats.cd;
-        game.audio.play('shoot_fusion');
-        game.addParticle({ x: mx + 8, y: my, vx: -rand(70, 140), vy: rand(-40, 40), life: 0.22, size: 7, color: '#ff9ad2', kind: 'dot', glow: true, drag: 2 });
-        break;
-      }
-      case 'retro': {
-        const n = stats.count;
-        for (let i = 0; i < n; i++) {
-          const off = n === 1 ? 0 : (i / (n - 1) - 0.5) * stats.spread;
-          const vy = Math.sin(off) * stats.speed;
-          const vx = Math.cos(off) * stats.speed;
-          const yy = my + off * 54;
-          // Salva hacia delante
-          game.bullets.push(new PlayerBullet('retro', mx, yy, vx, vy, {
-            r: 6, dmg: stats.damage, color: '#ff4d6d', life: 1.7,
-          }));
-          // Salva espejada por detrás de la nave
-          game.bullets.push(new PlayerBullet('retro', this.x - 34, yy, -vx, vy, {
-            r: 6, dmg: stats.damage, color: '#ff4d6d', life: 1.7,
-          }));
-        }
-        this.fireCd = stats.cd;
-        game.audio.play('shoot_retro');
-        game.addParticle({ x: mx, y: my, vx: rand(80, 190), vy: rand(-40, 40), life: 0.12, size: 4, color: '#ffd0d8', kind: 'dot', glow: true, drag: 3 });
-        game.addParticle({ x: this.x - 30, y: my, vx: -rand(80, 190), vy: rand(-40, 40), life: 0.12, size: 4, color: '#ffd0d8', kind: 'dot', glow: true, drag: 3 });
-        break;
+        game.addParticle({ x: mx + 8 * dir, y: my, vx: -dir * rand(70, 140), vy: rand(-40, 40), life: 0.22, size: 7, color: '#ff9ad2', kind: 'dot', glow: true, drag: 2 });
+        return true;
       }
       default:
-        break;
+        return false;
     }
   }
 

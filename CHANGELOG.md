@@ -31,6 +31,38 @@ Formato de cada entrada:
 
 La entrada **1.0.0** agrupa los commits de la publicación inicial.
 
+## [2026-12-31] — Retrodisparo como complemento de todas las armas
+
+| Cambio | Detalle |
+|--------|---------|
+| `www/js/config.js` | Se retira el arma `retro` de `WEAPON_ORDER`, `WEAPONS` y `weaponStats`; se añade el recogible `retro` en `PICKUPS` y el arsenal vuelve a cinco armas |
+| `www/js/player.js` | Campo `retro` activo por defecto en Práctica y perdido al caer en Arcade; `fire()` dispara la salva del arma activa y, con Retrodisparo, también su versión espejada hacia atrás con el mismo nivel, daño, cadencia y proyectiles |
+| `www/js/game.js` | El Retrodisparo entra en la tabla de recogibles de ambos modos y su recogida activa el complemento o suma +300 puntos si ya estaba activo |
+| `www/js/projectiles.js` | Se elimina el proyectil propio `retro`; el recogible usa el glifo del complemento y la etiqueta «RETRO» |
+| `www/js/gfx.js` | El glifo `retro` se conserva para el recogible del complemento |
+| `www/js/audio.js` | Se retira el sonido `shoot_retro`: el disparo trasero usa el sonido del arma activa |
+| `www/js/ui.js` | Se quitan los textos del arma `retro` del arsenal y se muestra «Retrodisparo» en las mejoras activas del HUD |
+| `www/index.html`, `www/css/style.css` | Práctica vuelve a cinco armas y teclas 1–5, se anuncia el Retrodisparo siempre activo y las rejillas vuelven a cinco columnas |
+| `README.md` | Tabla de armas sin Retrodisparo, sección del complemento, recogible y modo Práctica actualizados |
+| `CHANGELOG.md` | Nueva entrada para esta versión |
+| `package.json`, `package-lock.json`, `android/app/build.gradle`, `www/index.html`, `www/sw.js`, `www/version.json`, `www/js/version.js`, `www/js/changelog-data.js` | Versión 1.2.0 → 1.3.0 (`versionName` `1.3.0`, `versionCode` 9, caché del service worker y pie del menú actualizados) |
+
+### Cambiado
+- El **Retrodisparo** deja de ser una sexta arma y pasa a ser un complemento: con cualquier arma activa replica hacia atrás la misma salva (Nova, Prisma, Enjambre, Tesla o Fusión), con su nivel y estadísticas.
+- En **Práctica** el complemento está activo siempre; en **Arcade** se obtiene como recogible y se pierde al caer.
+- El HUD muestra «Retrodisparo» entre las mejoras activas y el recogible aparece en la tabla de botín de ambos modos.
+- El selector de arma inicial, la barra de Práctica y el arsenal del manual vuelven a cinco columnas y las teclas de selección a `1`–`5`.
+
+### Por qué hacía falta
+- El Retrodisparo funcionaba como un arma más con proyectiles propios en lugar de complementar a las armas existentes, así que no se podía combinar el fuego trasero con Nova, Prisma, Enjambre, Tesla o Fusión.
+
+### Qué se hizo
+- Se eliminó el arma `retro` y su proyectil, y se refactorizó el disparo del jugador para lanzar la salva del arma activa con una dirección (`1` delante, `-1` detrás) cuando el complemento está activo.
+- Se añadió el recogible Retrodisparo, su recogida con puntos si ya estaba activo, el indicador en el HUD y la disponibilidad permanente en Práctica.
+- Verificado con `npm run check`.
+
+- Versión **1.3.0**.
+
 ## [2026-12-31] — Nuevo arma Retrodisparo con fuego hacia delante y por detrás
 
 | Cambio | Detalle |
