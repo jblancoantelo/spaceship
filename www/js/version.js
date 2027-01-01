@@ -3,5 +3,5 @@
 //  La versión y la fecha las actualiza `npm run bump`.
 // ============================================================
 
-export const APP_VERSION = '1.4.0';
-export const BUILD_TIME = '2026-12-31T10:43:18.580Z';
+export const APP_VERSION = '1.5.0';
+export const BUILD_TIME = '2027-01-01T11:12:27.883Z';

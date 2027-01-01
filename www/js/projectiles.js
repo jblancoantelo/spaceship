@@ -520,7 +520,7 @@ export class Pickup {
     this.vx = rand(-95, -55);
     this.vy = rand(-35, 35);
     this.r = 22;
-    this.data = data; // { kind: 'weapon', weapon } | { kind: 'shield' | 'retro' | 'emp' | 'overdrive' | 'timewarp' | 'life' }
+    this.data = data; // { kind: 'weapon', weapon } | { kind: 'shield' | 'retro' | 'drone' | 'emp' | 'overdrive' | 'timewarp' | 'life' }
     this.t = rand(0, TAU);
     this.life = 12;
     this.dead = false;
@@ -531,7 +531,7 @@ export class Pickup {
     } else {
       this.color = PICKUPS[data.kind].color;
       this.name = PICKUPS[data.kind].name;
-      this.short = data.kind === 'overdrive' ? 'SOBRECARGA' : data.kind === 'timewarp' ? 'TIEMPO' : data.kind === 'life' ? 'VIDA' : data.kind === 'emp' ? 'EMP' : data.kind === 'retro' ? 'RETRO' : 'ESCUDO';
+      this.short = data.kind === 'overdrive' ? 'SOBRECARGA' : data.kind === 'timewarp' ? 'TIEMPO' : data.kind === 'life' ? 'VIDA' : data.kind === 'emp' ? 'EMP' : data.kind === 'retro' ? 'RETRO' : data.kind === 'drone' ? 'DRON' : 'ESCUDO';
     }
   }
 
@@ -648,6 +648,28 @@ export class Pickup {
       }
       case 'retro': {
         drawWeaponGlyph(ctx, 'retro', 10, col);
+        break;
+      }
+      case 'drone': {
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * TAU + Math.PI / 6;
+          const px = Math.cos(a) * 8.5;
+          const py = Math.sin(a) * 8.5;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.2, 0, TAU);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-8, -3);
+        ctx.lineTo(-14, 0);
+        ctx.lineTo(-8, 3);
+        ctx.closePath();
+        ctx.fill();
         break;
       }
       case 'overdrive': {

@@ -1,6 +1,93 @@
 // Fichero generado por tools/build-meta.mjs a partir de CHANGELOG.md. No editar a mano.
 export const CHANGELOG_ENTRIES = [
   {
+    "date": "2027-01-01",
+    "title": "Escuadrón de drones ampliable con recogibles hasta 10 unidades",
+    "version": "1.5.0",
+    "rows": [
+      [
+        "Cambio",
+        "Detalle"
+      ],
+      [
+        "`www/js/config.js`",
+        "`DRONE` añade `max: 10` y `start: 1`; `PICKUPS` incorpora el recogible `drone` con su nombre y color"
+      ],
+      [
+        "`www/js/player.js`",
+        "El dron único pasa a ser un escuadrón (`droneCount` y `drones`) con formación de hasta 10 posiciones alrededor de la nave; `addDrone()` suma unidades hasta el máximo, `deployDrone()` despliega todo el escuadrón con disparo escalonado, y al caer en Arcade vuelve a 1 dron"
+      ],
+      [
+        "`www/js/game.js`",
+        "El recogible Dron entra en el botín aleatorio de ambos modos (sin salir si ya hay 10); al recogerlo añade un dron al escuadrón o suma +300 puntos si está al máximo"
+      ],
+      [
+        "`www/js/projectiles.js`",
+        "El recogible `drone` tiene etiqueta «DRON» e icono hexagonal propio de dron"
+      ],
+      [
+        "`www/js/ui.js`",
+        "El HUD muestra «DRON ×N», el indicador táctil enseña el número de drones cuando está listo y las mejoras activas reflejan el tamaño del escuadrón"
+      ],
+      [
+        "`www/index.html`",
+        "Etiqueta del medidor de dron con contador y textos de controles, consejos del manual actualizados al escuadrón ampliable"
+      ],
+      [
+        "`README.md`",
+        "Complemento, tabla de recogibles, controles y pérdida de mejoras al caer actualizados con el escuadrón de hasta 10 drones"
+      ],
+      [
+        "`CHANGELOG.md`",
+        "Nueva entrada para esta versión"
+      ],
+      [
+        "`package.json`, `package-lock.json`, `android/app/build.gradle`, `www/index.html`, `www/sw.js`, `www/version.json`, `www/js/version.js`, `www/js/changelog-data.js`",
+        "Versión 1.4.0 → 1.5.0 (`versionName` `1.5.0`, `versionCode` 11, caché del service worker y pie del menú actualizados)"
+      ]
+    ],
+    "items": [],
+    "paragraphs": [],
+    "groups": [
+      {
+        "title": "Añadido",
+        "items": [
+          "**Recogible Dron Auxiliar**: durante los sectores aparece en el botín aleatorio de Arcade y Práctica y añade un dron al escuadrón, hasta un máximo de **10**.",
+          "El escuadrón completo se despliega a la vez con `R` o el botón `DRON`, ocupando una formación alrededor de la nave y disparando de forma escalonada.",
+          "El HUD indica el número de drones del escuadrón (`DRON ×N`) y avisa cuando está ampliado."
+        ],
+        "paragraphs": [],
+        "rows": []
+      },
+      {
+        "title": "Cambiado",
+        "items": [
+          "El Dron Auxiliar deja de ser una sola unidad: empiezas con 1 dron y los recogibles amplían el escuadrón; en Arcade pierdes los drones extra al caer y vuelves a 1, mientras que en Práctica se conservan.",
+          "Al recoger un dron con el escuadrón ya al máximo se suman **+300 puntos**."
+        ],
+        "paragraphs": [],
+        "rows": []
+      },
+      {
+        "title": "Por qué hacía falta",
+        "items": [
+          "El complemento de dron siempre desplegaba una única unidad y no había forma de ampliarlo recogiendo bonus durante los sectores."
+        ],
+        "paragraphs": [],
+        "rows": []
+      },
+      {
+        "title": "Qué se hizo",
+        "items": [
+          "Se convirtió el dron en un escuadrón con contador y formación de hasta 10 posiciones, se añadió el recogible con su icono y sonido de recogida, se integró en las tablas de botín y en el HUD, y se actualizaron textos y documentación.",
+          "Verificado con `npm run check`."
+        ],
+        "paragraphs": [],
+        "rows": []
+      }
+    ]
+  },
+  {
     "date": "2026-12-31",
     "title": "Nuevas armas y complementos lanzables: Cañón de Riel, Metralla, Cohetes Tácticos y Dron Auxiliar",
     "version": "1.4.0",

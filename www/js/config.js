@@ -69,6 +69,8 @@ export const ROCKET = {
 export const DRONE = {
   name: 'Dron Auxiliar',
   color: '#7dffb0',
+  max: 10,
+  start: 1,
   duration: 10,
   fireCd: 0.32,
   damage: 1.1,
@@ -191,6 +193,7 @@ export const ASTEROIDS = {
 export const PICKUPS = {
   shield: { name: 'Escudo', color: '#4fe9ff' },
   retro: { name: 'Retrodisparo', color: '#ff4d6d' },
+  drone: { name: 'Dron Auxiliar', color: '#7dffb0' },
   emp: { name: 'Pulso EMP', color: '#c49bff' },
   overdrive: { name: 'Sobrecarga', color: '#ffb347' },
   timewarp: { name: 'Tiempo Balístico', color: '#7dffb0' },

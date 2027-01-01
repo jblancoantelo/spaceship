@@ -6,6 +6,12 @@ import { TAU, clamp, lerp, rand, chance, withAlpha } from './utils.js';
 import { drawGlow } from './gfx.js';
 import { PlayerBullet } from './projectiles.js';
 
+// Posiciones de la formación de drones alrededor de la nave (máximo 10)
+const DRONE_OFFSETS = [
+  [-44, -38], [-44, 38], [-76, -20], [-76, 20], [-76, 0],
+  [-104, -40], [-104, 40], [-104, 0], [-16, -52], [-16, 52],
+];
+
 export class Player {
   constructor(game, mode) {
     this.game = game;
@@ -41,9 +47,8 @@ export class Player {
     this.droneCd = 0;
     this.droneMaxCd = mode === 'practice' ? DRONE.cooldownPractice : DRONE.cooldownArcade;
     this.droneT = 0;
-    this.droneX = this.x - 44;
-    this.droneY = this.y - 38;
-    this.droneFireCd = 0;
+    this.droneCount = DRONE.start;
+    this.drones = [];
 
     this.fireCd = 0;
     this.dashCd = 0;
@@ -148,33 +153,40 @@ export class Player {
       });
     }
 
-    // Dron auxiliar: acompaña a la nave y dispara solo al objetivo más cercano
+    // Escuadrón de drones: cada dron sigue su posición y dispara solo al objetivo más cercano
     if (this.droneT > 0) {
       this.droneT -= dt;
-      const kd = 1 - Math.exp(-dt * 9);
-      this.droneX = lerp(this.droneX, this.x - 44, kd);
-      this.droneY = lerp(this.droneY, this.y - 38 + Math.sin(this.t * 3.2) * 9, kd);
       if (this.droneT <= 0) {
-        game.ring(this.droneX, this.droneY, 8, 52, DRONE.color, 0.3, 2);
+        for (const d of this.drones) game.ring(d.x, d.y, 8, 52, DRONE.color, 0.3, 2);
+        this.drones = [];
       } else {
-        this.droneFireCd -= dt;
-        if (this.droneFireCd <= 0) {
-          const tgt = game.findNearestTarget(this.droneX, this.droneY, DRONE.range);
-          if (tgt) {
-            const a = Math.atan2(tgt.y - this.droneY, tgt.x - this.droneX);
-            const vx = Math.cos(a) * DRONE.speed;
-            const vy = Math.sin(a) * DRONE.speed;
-            game.bullets.push(new PlayerBullet('drone', this.droneX, this.droneY, vx, vy, {
-              r: 5, dmg: DRONE.damage, color: DRONE.color, life: 0.85,
-            }));
-            game.addParticle({
-              x: this.droneX, y: this.droneY, vx: vx * 0.08, vy: vy * 0.08,
-              life: 0.12, size: 4, color: '#d6ffe8', kind: 'dot', glow: true, drag: 3,
-            });
-            game.audio.play('droneShot');
-            this.droneFireCd = DRONE.fireCd * (this.overdrive > 0 ? 0.7 : 1) * (this.slow > 0 ? 1.5 : 1);
-          } else {
-            this.droneFireCd = 0.1;
+        const kd = 1 - Math.exp(-dt * 9);
+        for (let i = 0; i < this.drones.length; i++) {
+          const d = this.drones[i];
+          const off = DRONE_OFFSETS[i % DRONE_OFFSETS.length];
+          const tx = clamp(this.x + off[0], 18, W - 18);
+          const ty = clamp(this.y + off[1] + Math.sin(this.t * 3.2 + i * 1.1) * 7, 18, H - 18);
+          d.x = lerp(d.x, tx, kd);
+          d.y = lerp(d.y, ty, kd);
+          d.fireCd -= dt;
+          if (d.fireCd <= 0) {
+            const tgt = game.findNearestTarget(d.x, d.y, DRONE.range);
+            if (tgt) {
+              const a = Math.atan2(tgt.y - d.y, tgt.x - d.x);
+              const vx = Math.cos(a) * DRONE.speed;
+              const vy = Math.sin(a) * DRONE.speed;
+              game.bullets.push(new PlayerBullet('drone', d.x, d.y, vx, vy, {
+                r: 5, dmg: DRONE.damage, color: DRONE.color, life: 0.85,
+              }));
+              game.addParticle({
+                x: d.x, y: d.y, vx: vx * 0.08, vy: vy * 0.08,
+                life: 0.12, size: 4, color: '#d6ffe8', kind: 'dot', glow: true, drag: 3,
+              });
+              game.audio.play('droneShot');
+              d.fireCd = DRONE.fireCd * (this.overdrive > 0 ? 0.7 : 1) * (this.slow > 0 ? 1.5 : 1);
+            } else {
+              d.fireCd = 0.1;
+            }
           }
         }
       }
@@ -248,7 +260,14 @@ export class Player {
     return true;
   }
 
-  // Despliega el dron auxiliar, que escolta y dispara durante unos segundos
+  // Añade un dron al escuadrón (máximo DRONE.max)
+  addDrone() {
+    if (this.droneCount >= DRONE.max) return false;
+    this.droneCount++;
+    return true;
+  }
+
+  // Despliega el escuadrón de drones, que escolta y dispara durante unos segundos
   deployDrone(game) {
     if (!this.alive) return false;
     if (this.droneCd > 0) {
@@ -257,11 +276,19 @@ export class Player {
     }
     this.droneCd = this.droneMaxCd;
     this.droneT = DRONE.duration;
-    this.droneX = this.x - 44;
-    this.droneY = this.y - 38;
-    this.droneFireCd = 0.2;
+    const n = this.droneCount;
+    this.drones = [];
+    for (let i = 0; i < n; i++) {
+      const off = DRONE_OFFSETS[i % DRONE_OFFSETS.length];
+      this.drones.push({
+        x: clamp(this.x + off[0], 18, W - 18),
+        y: clamp(this.y + off[1], 18, H - 18),
+        fireCd: 0.18 + i * 0.035,
+      });
+    }
     game.ring(this.x, this.y, 10, 76, DRONE.color, 0.32, 3);
-    game.floatingText(this.x, this.y - 48, '¡DRON DESPLEGADO!', DRONE.color, 16);
+    const msg = n > 1 ? `¡${n} DRONES DESPLEGADOS!` : '¡DRON DESPLEGADO!';
+    game.floatingText(this.x, this.y - 48, msg, DRONE.color, 16);
     game.audio.play('drone');
     return true;
   }
@@ -300,9 +327,10 @@ export class Player {
     this.dashCd = 0;
     this.fireCd = 0;
     if (this.droneT > 0) {
-      game.addExplosion(this.droneX, this.droneY, 12, DRONE.color, 0.5);
+      for (const d of this.drones) game.addExplosion(d.x, d.y, 12, DRONE.color, 0.5);
       this.droneT = 0;
     }
+    this.drones = [];
     this.respawnT = this.mode === 'practice' ? 1.0 : 1.5;
     this.vx = 0;
     this.vy = 0;
@@ -328,6 +356,8 @@ export class Player {
       this.rocketCd = 0;
       this.droneCd = 0;
       this.droneT = 0;
+      this.droneCount = DRONE.start;
+      this.drones = [];
     }
     // Limpia proyectiles cercanos al reaparacer
     for (const b of game.enemyBullets) {
@@ -592,7 +622,9 @@ export class Player {
     }
     ctx.restore();
 
-    if (this.droneT > 0) this.drawDrone(ctx);
+    if (this.droneT > 0) {
+      for (let i = 0; i < this.drones.length; i++) this.drawDrone(ctx, this.drones[i], i);
+    }
 
     // Anillo de escudo (celdas)
     if (this.shield > 0 || this.permanentShield) {
@@ -633,12 +665,12 @@ export class Player {
     }
   }
 
-  drawDrone(ctx) {
-    const x = this.droneX;
-    const y = this.droneY;
-    const blink = this.droneT < 1.5 && Math.floor(this.t * 16) % 2 === 0;
+  drawDrone(ctx, drone, index = 0) {
+    const x = drone.x;
+    const y = drone.y;
+    const blink = this.droneT < 1.5 && Math.floor(this.t * 16 + index * 0.5) % 2 === 0;
     if (blink) return;
-    drawGlow(ctx, x, y, 28, DRONE.color, 0.55 + 0.12 * Math.sin(this.t * 6));
+    drawGlow(ctx, x, y, 28, DRONE.color, 0.55 + 0.12 * Math.sin(this.t * 6 + index));
     ctx.save();
     ctx.translate(x, y);
     // Pequeño casco hexagonal

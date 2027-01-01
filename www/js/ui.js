@@ -156,7 +156,7 @@ export class UI {
     this._resetTimer = 0;
     this._bannerTimer = 0;
     this._resToken = 0;
-    this._hudArt = { weapon: null, shield: null, emp: null, lives: null, dock: null, buffs: null, boss: null, combo: null, dash: -1, rocket: -1, drone: -1, bossW: -1 };
+    this._hudArt = { weapon: null, shield: null, emp: null, lives: null, dock: null, buffs: null, boss: null, combo: null, dash: -1, rocket: -1, drone: -1, droneCount: -1, bossW: -1 };
 
     this.bind();
     this.initHudArt();
@@ -336,7 +336,7 @@ export class UI {
 
   resetHudCache() {
     this.last = {};
-    this._hudArt = { weapon: null, shield: null, emp: null, lives: null, dock: null, buffs: null, boss: null, combo: null, dash: -1, rocket: -1, drone: -1, bossW: -1 };
+    this._hudArt = { weapon: null, shield: null, emp: null, lives: null, dock: null, buffs: null, boss: null, combo: null, dash: -1, rocket: -1, drone: -1, droneCount: -1, bossW: -1 };
   }
 
   showMenu() {
@@ -1150,7 +1150,7 @@ export class UI {
       meter.classList.toggle('ready', droneReady);
       meter.classList.toggle('active', droneActive);
     }
-    const droneBadge = droneActive ? `${Math.ceil(p.droneT)}` : droneReady ? '✓' : `${Math.ceil(p.droneCd)}`;
+    const droneBadge = droneActive ? `${Math.ceil(p.droneT)}` : droneReady ? `×${p.droneCount}` : `${Math.ceil(p.droneCd)}`;
     if (art.droneBadge !== droneBadge) {
       art.droneBadge = droneBadge;
       const b = this.$('t-drone-count');
@@ -1158,6 +1158,11 @@ export class UI {
         b.textContent = droneBadge;
         b.classList.toggle('empty', !droneActive && !droneReady);
       }
+    }
+    if (art.droneCount !== p.droneCount) {
+      art.droneCount = p.droneCount;
+      const lbl = this.$('hud-drone-label');
+      if (lbl) lbl.textContent = `DRON ×${p.droneCount}`;
     }
 
     // Combo
@@ -1183,7 +1188,8 @@ export class UI {
     // Mejoras activas
     let buffs = '';
     if (p.retro) buffs += '<span class="buff" style="--bc:#ff4d6d">Retrodisparo</span>';
-    if (p.droneT > 0) buffs += `<span class="buff" style="--bc:#7dffb0">Dron ${p.droneT.toFixed(1)} s</span>`;
+    if (p.droneT > 0) buffs += `<span class="buff" style="--bc:#7dffb0">Drones ×${p.droneCount} ${p.droneT.toFixed(1)} s</span>`;
+    else if (p.droneCount > 1) buffs += `<span class="buff" style="--bc:#7dffb0">Drones ×${p.droneCount}</span>`;
     if (p.overdrive > 0) buffs += `<span class="buff" style="--bc:#ffb347">Sobrecarga ${p.overdrive.toFixed(1)} s</span>`;
     if (p.timewarp > 0) buffs += `<span class="buff" style="--bc:#7dffb0">Tiempo balístico ${p.timewarp.toFixed(1)} s</span>`;
     if (p.slow > 0) buffs += `<span class="buff" style="--bc:#8fe6ff">Congelado ${p.slow.toFixed(1)} s</span>`;

@@ -17,7 +17,7 @@ La experiencia clásica, pensada para puntuar y superar tu récord.
 - **5 vidas** y **3 celdas de escudo** al empezar.
 - Récord persistente en el dispositivo y contador animado en la pantalla de resultados.
 - **Vida extra cada 30.000 puntos** (hasta 9 vidas; a partir de ahí, +2.000 puntos).
-- Al perder una vida reapareces a los 1,5 s con 2,6 s de invulnerabilidad. **El arma vuelve a Pulso Nova Nv.1 y pierdes el Retrodisparo**: si caes, pierdes las mejoras.
+- Al perder una vida reapareces a los 1,5 s con 2,6 s de invulnerabilidad. **El arma vuelve a Pulso Nova Nv.1, pierdes el Retrodisparo y el escuadrón vuelve a 1 dron**: si caes, pierdes las mejoras.
 - La partida termina cuando se agotan las vidas. Pausa disponible en cualquier momento (botón del HUD, `P` o `Esc`).
 
 ### Práctica
@@ -44,7 +44,7 @@ El juego se pausa solo cuando la pestaña o la app pasa a segundo plano.
 | Impulso (esquiva invulnerable de 0,17 s) | `Shift` o `K` |
 | Pulso EMP (borra proyectiles y daña a todos) | `E` o `L` |
 | Cohetes tácticos (salva de área bajo demanda) | `Q` o `U` |
-| Dron auxiliar (escolta que dispara sola) | `R` |
+| Escuadrón de drones (escoltan y disparan solos) | `R` |
 | Cambiar de arma (solo Práctica) | `1`–`7` |
 | Pausa / reanudar | `P` o `Esc` |
 
@@ -81,7 +81,7 @@ Los complementos no sustituyen al arma principal: se combinan con ella.
 | --- | --- | --- |
 | **Retrodisparo** | En Práctica siempre activo; en Arcade se recoge como cápsula y se pierde al caer. | Replica hacia atrás la misma salva del arma equipada, con su nivel y estadísticas. |
 | **Cohetes Tácticos** | `Q` / `U` o botón `COHETE` cuando quieras. | Lanza una salva de 2 cohetes de área hacia delante. Recarga de 2,8 s en Arcade y 1 s en Práctica. |
-| **Dron Auxiliar** | `R` o botón `DRON` cuando quieras. | Despliega un dron que te escolta y dispara solo al objetivo más cercano durante 10 s. Recarga de 13 s en Arcade y 6 s en Práctica. |
+| **Dron Auxiliar** | `R` o botón `DRON` cuando quieras. | Despliega todo tu escuadrón de drones, que te escolta y dispara solo al objetivo más cercano durante 10 s. Empiezas con 1 dron y cada recogible de Dron añade uno más (máximo 10). Recarga de 13 s en Arcade y 6 s en Práctica. |
 
 ## Mejoras y recogibles
 
@@ -90,6 +90,7 @@ Los complementos no sustituyen al arma principal: se combinan con ella.
 | **Arma** | En Arcade cambia al arma recogida o, si ya la llevas, sube un nivel (máx. 3). Al máximo o en Práctica suma **+300 puntos**. |
 | **Escudo** | Rellena 2 celdas (máx. 5). Cada celda absorbe un impacto. Si ya está lleno, **+250 puntos**. |
 | **Retrodisparo** | Activa el complemento de fuego trasero con el arma activa. Si ya está activo o en Práctica, **+300 puntos**. |
+| **Dron Auxiliar** | Añade 1 dron al escuadrón (hasta 10). Con el escuadrón al máximo, **+300 puntos**. En Arcade se pierden al caer. |
 | **Pulso EMP** | +1 carga de EMP en Arcade (máx. 3). En Práctica, **+150 puntos** (allí es ilimitado). |
 | **Sobrecarga** | 8 s con la cadencia de disparo multiplicada por 1,75 y +6 % de velocidad (acumulable hasta 16 s). |
 | **Tiempo Balístico** | 4,5 s que ralentizan el mundo (enemigos, meteoritos, jefes y proyectiles enemigos) al 42 % (acumulable hasta 12 s). |

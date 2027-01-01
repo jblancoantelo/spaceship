@@ -3,7 +3,7 @@
 // ============================================================
 import {
   W, H, ARCADE_LIVES, MAX_SHIELD, START_SHIELD, MAX_EMP, EXTRA_LIFE_EVERY, PRACTICE_MAX_SECTOR,
-  WEAPON_ORDER, WEAPONS, PICKUPS, BUFF_DURATION, BOSSES, ENEMIES, ASTEROIDS,
+  WEAPON_ORDER, WEAPONS, PICKUPS, BUFF_DURATION, BOSSES, ENEMIES, ASTEROIDS, DRONE,
   sectorTag, enemyHpScale, enemyBulletSpeed,
 } from './config.js';
 import {
@@ -951,6 +951,7 @@ export class Game {
         [{ kind: 'weapon', weapon: this.rollWeapon() }, 18],
         [{ kind: 'shield' }, 26],
         [{ kind: 'retro' }, 8],
+        [{ kind: 'drone' }, p && p.droneCount >= DRONE.max ? 0 : 12],
         [{ kind: 'overdrive' }, 16],
         [{ kind: 'timewarp' }, 16],
         [{ kind: 'emp' }, 8],
@@ -961,6 +962,7 @@ export class Game {
       [{ kind: 'weapon', weapon: this.rollWeapon() }, 38],
       [{ kind: 'shield' }, 20],
       [{ kind: 'retro' }, 8],
+      [{ kind: 'drone' }, p && p.droneCount >= DRONE.max ? 0 : 12],
       [{ kind: 'overdrive' }, 10],
       [{ kind: 'timewarp' }, 10],
       [{ kind: 'emp' }, 10],
@@ -1023,6 +1025,19 @@ export class Game {
           fx('¡RETRODISPARO!', '#ff4d6d');
           this.floatingText(p.x, p.y - 72, 'Tu arma dispara también por detrás', '#ffd0d8', 14);
           this.audio.play('pickup');
+        }
+        break;
+      }
+      case 'drone': {
+        if (p.addDrone()) {
+          fx(`¡DRON ×${p.droneCount}!`, '#7dffb0');
+          this.floatingText(p.x, p.y - 72, `Escuadrón de drones: ${p.droneCount}/${DRONE.max}`, '#d6ffe8', 14);
+          this.audio.play('pickup');
+        } else {
+          this.score += 300;
+          fx(`DRONES AL MÁXIMO +300`, '#7dffb0');
+          this.audio.play('pickup');
+          this.checkExtraLife();
         }
         break;
       }
