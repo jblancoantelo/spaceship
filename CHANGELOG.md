@@ -31,6 +31,32 @@ Formato de cada entrada:
 
 La entrada **1.0.0** agrupa los commits de la publicación inicial.
 
+## [2027-01-02] — Fondo espacial más rápido y estrellas fugaces
+
+| Cambio | Detalle |
+|--------|---------|
+| `www/js/background.js` | Las nebulosas reutilizan su gradiente radial por contexto en vez de recrearlo cada frame, la base espacial cachea su gradiente, las estrellas se dibujan como puntos con `fillRect` agrupadas por color y se añade la animación de estrellas fugaces: estela pre-renderizada, destello en la cabeza, aparición aleatoria cada 2,8–7,5 s, a veces en pareja y con inclinación acorde al desplazamiento del fondo |
+| `www/js/game.js` | `resize()` limita el `dpr` a 1,5 en pantallas pequeñas (menos de 900×560 px) o táctiles en lugar de 2 |
+| `CHANGELOG.md` | Nueva entrada para esta versión |
+| `package.json`, `package-lock.json`, `android/app/build.gradle`, `www/index.html`, `www/sw.js`, `www/version.json`, `www/js/version.js`, `www/js/changelog-data.js` | Versión 1.5.0 → 1.6.0 (`versionName` `1.6.0`, `versionCode` 12, caché del service worker y pie del menú actualizados) |
+
+### Añadido
+- **Estrellas fugaces** en el fondo espacial: cruzan la pantalla en diagonal hacia abajo-izquierda con una estela luminosa y un pequeño destello en la cabeza, tanto en el menú como durante la partida.
+
+### Cambiado
+- El fondo espacial reduce su coste por frame: nebulosas con gradiente reutilizado, base cacheada, estrellas como puntos con `fillRect` agrupadas por color y `dpr` limitado a 1,5 en móviles y pantallas pequeñas (un ~44 % menos de píxeles pintados por frame).
+- Los planetas se siguen dibujando al vuelo, con su halo aditivo, porque pre-renderizarlos resultó más caro.
+
+### Por qué hacía falta
+- El fondo se redibuja entero a 60 fps y concentraba su coste en las nebulosas, las estrellas y el render a `dpr` 2 en móviles; además solo tenía desplazamiento y parpadeo como animación propia.
+
+### Qué se hizo
+- Se midió en Chromium el coste de cada capa y de varias alternativas (sprites de nebulosa y de planeta, `arc` frente a `fillRect`); se descartaron los sprites por ser más lentos en modo aditivo y se aplicaron solo las mejoras demostradas. La mejora medida del fondo es del ~14 % a `dpr` 1 y neutra a `dpr` 2, donde manda el área rellenada por las nebulosas.
+- Las estrellas fugaces usan un sprite de estela pre-renderizado y el brillo cacheado de `gfx.js`, con un coste indistinguible del ruido de medida.
+- Verificado con `npm run check`.
+
+- Versión **1.6.0**.
+
 ## [2027-01-01] — Escuadrón de drones ampliable con recogibles hasta 10 unidades
 
 | Cambio | Detalle |

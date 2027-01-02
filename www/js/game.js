@@ -108,7 +108,13 @@ export class Game {
   }
 
   resize() {
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    // En pantallas pequeñas o táctiles basta con 1.5: ahorra ~44 % de píxeles
+    // por frame frente a dpr 2 sin pérdida apreciable en un móvil.
+    const small =
+      window.innerWidth < 900 ||
+      window.innerHeight < 560 ||
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    this.dpr = Math.min(small ? 1.5 : 2, window.devicePixelRatio || 1);
     this.canvas.width = Math.round(W * this.dpr);
     this.canvas.height = Math.round(H * this.dpr);
   }
